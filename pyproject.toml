@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=61,<82"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "continuous-slm"
+version = "0.1.0"
+description = "Bounded-state decoupled-clocks continuous-stream SLM benchmark: frozen Qwen3-0.6B + learned sensory projector/head vs turn-based polling"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "numpy>=1.26,<3",
+    "torch>=2.2,<3",
+    "transformers>=4.51",
+]
+
+[project.optional-dependencies]
+lora = [
+    "peft>=0.11",
+]
+test = [
+    "pytest>=8",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
