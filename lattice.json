@@ -1,0 +1,12 @@
+{
+  "id": "continuous-slm",
+  "name": "Continuous-SLM",
+  "url": null,
+  "web_port": null,
+  "systemd_units": [],
+  "process_patterns": ["continuous-slm", "continuous_slm"],
+  "colab_session_prefixes": ["continuous-slm", "continuous_slm"],
+  "metrics_endpoint": null,
+  "status_file": null,
+  "safe_actions": ["start", "restart", "stop"]
+}
