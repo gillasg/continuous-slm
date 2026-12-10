@@ -6,7 +6,7 @@ direction and is not in this report; the numbers below are unchanged from
 Phase 4 where they are quoted.*
 
 Machine-readable results: [`metrics-phase5-demo.json`](./metrics-phase5-demo.json).
-QA artefacts: [`phase5-demo-qa/`](./phase5-demo-qa/) (7 screenshots + `qa-results.json`).
+QA artefacts: [`phase5-demo-qa/`](./phase5-demo-qa/) (6 QA screenshots + 1 service capture, `qa-results.json`).
 
 **Running now:** `http://127.0.0.1:8770/` (Contabo VPS, Tailscale),
 systemd user unit `continuous-slm-demo.service`, `enabled`, bound `0.0.0.0:8770`.
@@ -81,7 +81,7 @@ Screenshots (headless Chromium, 1560×1000):
 - [`04-pivot.png`](./phase5-demo-qa/04-pivot.png) — pivot at tick 60, lead 10 ticks, 0-tick latency
 - [`05-live-loaded.png`](./phase5-demo-qa/05-live-loaded.png) — live runtime
 - [`06-live-typed-pivot.png`](./phase5-demo-qa/06-live-typed-pivot.png) — typed fact injected, pivot at the event's last tick
-- [`07-systemd-service.png`](./phase5-demo-qa/07-systemd-service.png) — the same flow against the systemd-served instance on port 8770
+- [`07-systemd-service.png`](./phase5-demo-qa/07-systemd-service.png) — the same flow against the systemd-served instance on port 8770 (separate capture, not part of the QA script's own 6)
 
 ## What is real vs reconstructed
 
