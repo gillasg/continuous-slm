@@ -816,7 +816,8 @@ def collect_tf_hidden(stream_model, eps, tokenizer, ids, device, batch_size: int
 
 
 def train_and_evaluate_probes4(train_bundles, val_bundles, test_bundles, device="cuda",
-                               streaming_records_by_seed: dict | None = None) -> dict:
+                               streaming_records_by_seed: dict | None = None,
+                               probe_sink: dict | None = None) -> dict:
     from .monitor import _probe_predict, _train_logreg
 
     def _stack(bundles, key, mask_key=None):
@@ -844,6 +845,8 @@ def train_and_evaluate_probes4(train_bundles, val_bundles, test_bundles, device=
         else:
             Xuse = _Xtr
             probes[name] = _train_logreg(Xuse, ytr, 2, device)
+    if probe_sink is not None:
+        probe_sink.update(probes)
 
     def evaluate(bundles, label):
         out = {"split": label, "episodes": len(bundles)}

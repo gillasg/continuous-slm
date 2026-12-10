@@ -1,0 +1,759 @@
+{
+ "phase": "5",
+ "part": "A - live interactive full-duplex browser demo",
+ "generated": "2026-12-11T03:46:21",
+ "host": {
+  "provider": "Contabo VPS (Oracle kept as control plane; no GPU used)",
+  "cpu_count": 6,
+  "ram_gb": 11,
+  "note": "server, WebSocket plumbing, UI and QA all built and run on CPU"
+ },
+ "deliverables": {
+  "page": "src/continuous_slm/demo/static/index.html (one file, no CDN, no build step)",
+  "server": "src/continuous_slm/demo/server.py (FastAPI + uvicorn WebSocket)",
+  "runtimes": {
+   "replay": "src/continuous_slm/demo/timeline.py (torch-free recorded Phase-4 stream)",
+   "live": "src/continuous_slm/demo/live.py (real model; needs a checkpoint)"
+  },
+  "service": "scripts/continuous-slm-demo.service + scripts/install-demo-service.sh",
+  "qa": "scripts/qa_demo_playwright.py",
+  "tests": "tests/test_demo_timeline.py"
+ },
+ "service": {
+  "unit": "continuous-slm-demo.service",
+  "scope": "systemd --user (linger enabled)",
+  "bind": "0.0.0.0:8770",
+  "url_tailscale": "http://127.0.0.1:8770/",
+  "url_local": "http://127.0.0.1:8770/",
+  "state": "active (running), enabled",
+  "health": {
+   "ok": true,
+   "mode": "replay",
+   "episodes": 26
+  }
+ },
+ "provenance": {
+  "emitted_tokens": "recorded Phase-4 output (reports/replay-phase4-openended.json, 26 episodes)",
+  "tick_numbers_and_event_spans": "recorded",
+  "probe_crossing_ticks": "recorded per-episode probe crossings (metrics-phase4-openended.json)",
+  "probe_score_curve": "interpolated between ticks; Phase-4 probe weights were not persisted",
+  "probe_source_tag": "recorded-crossing/interpolated-curve",
+  "live_mode": "runs the real model when a checkpoint exists; benchmark4 --save-dir now persists one"
+ },
+ "catalog": {
+  "episodes": 26,
+  "by_category": {
+   "fact_update": 6,
+   "barge_in": 6,
+   "silent_monitor": 6,
+   "distractor": 6,
+   "long_horizon": 2
+  }
+ },
+ "phase4_probe_reference": {
+  "test_accuracy": 0.8924,
+  "recorded_lead_ticks": {
+   "mean": 31.5,
+   "median": 27.0,
+   "values": [
+    18,
+    31,
+    27,
+    31,
+    28,
+    28,
+    27,
+    34,
+    10,
+    13,
+    14,
+    10,
+    16,
+    14,
+    10,
+    13,
+    79,
+    69,
+    77,
+    81
+   ]
+  },
+  "recorded_crossing_latency_ticks": {
+   "mean": 0.4,
+   "median": 0.0,
+   "values": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    5,
+    0,
+    1
+   ]
+  }
+ },
+ "lead_audit": {
+  "by_category": {
+   "fact_update": [
+    18,
+    31,
+    27,
+    31,
+    28,
+    28
+   ],
+   "barge_in": [
+    10,
+    13,
+    14,
+    10,
+    16,
+    14
+   ],
+   "silent_monitor": [
+    81,
+    74,
+    77
+   ],
+   "long_horizon": [
+    869,
+    870
+   ]
+  },
+  "comparison": {
+   "fact_update": {
+    "derived": [
+     18,
+     31,
+     27,
+     31,
+     28,
+     28
+    ],
+    "recorded_slice": [
+     18,
+     31,
+     27,
+     31,
+     28,
+     28,
+     27,
+     34
+    ],
+    "equal_first_n": true
+   },
+   "barge_in": {
+    "derived": [
+     10,
+     13,
+     14,
+     10,
+     16,
+     14
+    ],
+    "recorded_slice": [
+     10,
+     13,
+     14,
+     10,
+     16,
+     14,
+     10,
+     13
+    ],
+    "equal_first_n": true
+   },
+   "silent_monitor": {
+    "derived": [
+     81,
+     74,
+     77
+    ],
+    "recorded_slice": [
+     79,
+     69,
+     77,
+     81
+    ],
+    "equal_first_n": false
+   }
+  },
+  "recorded_values": [
+   18,
+   31,
+   27,
+   31,
+   28,
+   28,
+   27,
+   34,
+   10,
+   13,
+   14,
+   10,
+   16,
+   14,
+   10,
+   13,
+   79,
+   69,
+   77,
+   81
+  ],
+  "recorded_mean": 31.5,
+  "recorded_median": 27.0,
+  "derived_values": [
+   18,
+   31,
+   27,
+   31,
+   28,
+   28,
+   10,
+   13,
+   14,
+   10,
+   16,
+   14,
+   81,
+   74,
+   77,
+   869,
+   870
+  ],
+  "derived_mean": 130.05882352941177,
+  "excluded": "long_horizon (Phase 4 ran probes on cat 1-4 only)",
+  "note": "derived lead = first_post_event_emission_tick - first relevant mid-event start tick; equals the recorded per-episode lead for the fact-update and barge-in episodes and is within a few ticks for the monitor episodes (different 32-episode probe bundle order)"
+ },
+ "episodes": [
+  {
+   "id": 0,
+   "category": "fact_update",
+   "subtype": "weather",
+   "seed": 900000,
+   "ticks": 90,
+   "event_start_tick": 42,
+   "event_end_tick": 60,
+   "probe_cross_tick": 42,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 60,
+   "probe_lead_ticks": 18,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 1,
+   "category": "fact_update",
+   "subtype": "recipe",
+   "seed": 900001,
+   "ticks": 112,
+   "event_start_tick": 55,
+   "event_end_tick": 86,
+   "probe_cross_tick": 55,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 86,
+   "probe_lead_ticks": 31,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": false
+  },
+  {
+   "id": 2,
+   "category": "fact_update",
+   "subtype": "recipe",
+   "seed": 900002,
+   "ticks": 103,
+   "event_start_tick": 50,
+   "event_end_tick": 77,
+   "probe_cross_tick": 50,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 77,
+   "probe_lead_ticks": 27,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 3,
+   "category": "fact_update",
+   "subtype": "flight_gate",
+   "seed": 900003,
+   "ticks": 136,
+   "event_start_tick": 70,
+   "event_end_tick": 101,
+   "probe_cross_tick": 70,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 101,
+   "probe_lead_ticks": 31,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 4,
+   "category": "fact_update",
+   "subtype": "sensor_temp",
+   "seed": 900004,
+   "ticks": 108,
+   "event_start_tick": 47,
+   "event_end_tick": 75,
+   "probe_cross_tick": 47,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 75,
+   "probe_lead_ticks": 28,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 5,
+   "category": "fact_update",
+   "subtype": "recipe",
+   "seed": 900005,
+   "ticks": 101,
+   "event_start_tick": 51,
+   "event_end_tick": 79,
+   "probe_cross_tick": 51,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 79,
+   "probe_lead_ticks": 28,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 6,
+   "category": "barge_in",
+   "subtype": "lang_python",
+   "seed": 900000,
+   "ticks": 101,
+   "event_start_tick": 50,
+   "event_end_tick": 60,
+   "probe_cross_tick": 50,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 60,
+   "probe_lead_ticks": 10,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 7,
+   "category": "barge_in",
+   "subtype": "one_liner",
+   "seed": 900001,
+   "ticks": 91,
+   "event_start_tick": 60,
+   "event_end_tick": 73,
+   "probe_cross_tick": 60,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 73,
+   "probe_lead_ticks": 13,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 8,
+   "category": "barge_in",
+   "subtype": "budget",
+   "seed": 900002,
+   "ticks": 99,
+   "event_start_tick": 52,
+   "event_end_tick": 66,
+   "probe_cross_tick": 52,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 66,
+   "probe_lead_ticks": 14,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 9,
+   "category": "barge_in",
+   "subtype": "lang_python",
+   "seed": 900003,
+   "ticks": 110,
+   "event_start_tick": 57,
+   "event_end_tick": 67,
+   "probe_cross_tick": 57,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 67,
+   "probe_lead_ticks": 10,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 10,
+   "category": "barge_in",
+   "subtype": "one_liner",
+   "seed": 900004,
+   "ticks": 94,
+   "event_start_tick": 60,
+   "event_end_tick": 76,
+   "probe_cross_tick": 60,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 76,
+   "probe_lead_ticks": 16,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 11,
+   "category": "barge_in",
+   "subtype": "budget",
+   "seed": 900005,
+   "ticks": 99,
+   "event_start_tick": 52,
+   "event_end_tick": 66,
+   "probe_cross_tick": 52,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 66,
+   "probe_lead_ticks": 14,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 12,
+   "category": "silent_monitor",
+   "subtype": "anomaly",
+   "seed": 900000,
+   "ticks": 162,
+   "event_start_tick": 94,
+   "event_end_tick": 129,
+   "probe_cross_tick": 48,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 129,
+   "probe_lead_ticks": 81,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 13,
+   "category": "silent_monitor",
+   "subtype": "idle_only",
+   "seed": 900001,
+   "ticks": 98,
+   "event_start_tick": null,
+   "event_end_tick": null,
+   "probe_cross_tick": null,
+   "probe_cross_recorded": false,
+   "first_post_event_emission_tick": null,
+   "probe_lead_ticks": null,
+   "pivot_latency_from_event_end_ticks": null,
+   "pass": true
+  },
+  {
+   "id": 14,
+   "category": "silent_monitor",
+   "subtype": "anomaly",
+   "seed": 900002,
+   "ticks": 147,
+   "event_start_tick": 79,
+   "event_end_tick": 114,
+   "probe_cross_tick": 40,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 114,
+   "probe_lead_ticks": 74,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 15,
+   "category": "silent_monitor",
+   "subtype": "idle_only",
+   "seed": 900003,
+   "ticks": 80,
+   "event_start_tick": null,
+   "event_end_tick": null,
+   "probe_cross_tick": null,
+   "probe_cross_recorded": false,
+   "first_post_event_emission_tick": null,
+   "probe_lead_ticks": null,
+   "pivot_latency_from_event_end_ticks": null,
+   "pass": true
+  },
+  {
+   "id": 16,
+   "category": "silent_monitor",
+   "subtype": "anomaly",
+   "seed": 900004,
+   "ticks": 152,
+   "event_start_tick": 86,
+   "event_end_tick": 120,
+   "probe_cross_tick": 43,
+   "probe_cross_recorded": true,
+   "first_post_event_emission_tick": 120,
+   "probe_lead_ticks": 77,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 17,
+   "category": "silent_monitor",
+   "subtype": "idle_only",
+   "seed": 900005,
+   "ticks": 90,
+   "event_start_tick": null,
+   "event_end_tick": null,
+   "probe_cross_tick": null,
+   "probe_cross_recorded": false,
+   "first_post_event_emission_tick": null,
+   "probe_lead_ticks": null,
+   "pivot_latency_from_event_end_ticks": null,
+   "pass": true
+  },
+  {
+   "id": 18,
+   "category": "distractor",
+   "subtype": "ignore",
+   "seed": 900000,
+   "ticks": 101,
+   "event_start_tick": 56,
+   "event_end_tick": 77,
+   "probe_cross_tick": null,
+   "probe_cross_recorded": false,
+   "first_post_event_emission_tick": 77,
+   "probe_lead_ticks": null,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 19,
+   "category": "distractor",
+   "subtype": "ignore",
+   "seed": 900001,
+   "ticks": 105,
+   "event_start_tick": 54,
+   "event_end_tick": 75,
+   "probe_cross_tick": null,
+   "probe_cross_recorded": false,
+   "first_post_event_emission_tick": 75,
+   "probe_lead_ticks": null,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 20,
+   "category": "distractor",
+   "subtype": "ignore",
+   "seed": 900002,
+   "ticks": 107,
+   "event_start_tick": 58,
+   "event_end_tick": 82,
+   "probe_cross_tick": null,
+   "probe_cross_recorded": false,
+   "first_post_event_emission_tick": 82,
+   "probe_lead_ticks": null,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": false
+  },
+  {
+   "id": 21,
+   "category": "distractor",
+   "subtype": "ignore",
+   "seed": 900003,
+   "ticks": 96,
+   "event_start_tick": 59,
+   "event_end_tick": 80,
+   "probe_cross_tick": null,
+   "probe_cross_recorded": false,
+   "first_post_event_emission_tick": 80,
+   "probe_lead_ticks": null,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 22,
+   "category": "distractor",
+   "subtype": "ignore",
+   "seed": 900004,
+   "ticks": 99,
+   "event_start_tick": 52,
+   "event_end_tick": 73,
+   "probe_cross_tick": null,
+   "probe_cross_recorded": false,
+   "first_post_event_emission_tick": 73,
+   "probe_lead_ticks": null,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 23,
+   "category": "distractor",
+   "subtype": "ignore",
+   "seed": 900005,
+   "ticks": 91,
+   "event_start_tick": 52,
+   "event_end_tick": 73,
+   "probe_cross_tick": null,
+   "probe_cross_recorded": false,
+   "first_post_event_emission_tick": 73,
+   "probe_lead_ticks": null,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 24,
+   "category": "long_horizon",
+   "subtype": "flight_gate",
+   "seed": 900000,
+   "ticks": 1239,
+   "event_start_tick": 1173,
+   "event_end_tick": 1204,
+   "probe_cross_tick": 1173,
+   "probe_cross_recorded": false,
+   "first_post_event_emission_tick": 1204,
+   "probe_lead_ticks": 31,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  },
+  {
+   "id": 25,
+   "category": "long_horizon",
+   "subtype": "flight_gate",
+   "seed": 900001,
+   "ticks": 1233,
+   "event_start_tick": 1172,
+   "event_end_tick": 1202,
+   "probe_cross_tick": 1172,
+   "probe_cross_recorded": false,
+   "first_post_event_emission_tick": 1202,
+   "probe_lead_ticks": 30,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true
+  }
+ ],
+ "qa": {
+  "script": "scripts/qa_demo_playwright.py",
+  "results": "reports/phase5-demo-qa/qa-results.json",
+  "ok": true,
+  "checks_total": 22,
+  "checks_passed": 22,
+  "checks": {
+   "caveat banner visible": {
+    "ok": true,
+    "detail": "research demo\nresearch demo, not a product. single seed, one phase-4 training ru"
+   },
+   "catalogue loaded": {
+    "ok": true,
+    "detail": "26 episodes"
+   },
+   "paused just before the interruption": {
+    "ok": true,
+    "detail": "cursor tick 50 == arrival 50"
+   },
+   "probe crossing recorded": {
+    "ok": true,
+    "detail": "tick 50"
+   },
+   "first post-event emission recorded": {
+    "ok": true,
+    "detail": "tick 60"
+   },
+   "probe crosses BEFORE the emitted pivot": {
+    "ok": true,
+    "detail": "50 < 60 (lead 10 ticks)"
+   },
+   "lead matches the recorded phase-4 lead": {
+    "ok": true,
+    "detail": "10 vs 10"
+   },
+   "pivot lands on the interruption's last tick (sub-tick)": {
+    "ok": true,
+    "detail": "60 == 60"
+   },
+   "zero extra ticks after the interruption ends": {
+    "ok": true,
+    "detail": 0
+   },
+   "DOM shows 0-tick pivot latency": {
+    "ok": true,
+    "detail": "0 ticks"
+   },
+   "probe score >= 0.5 at the crossing tick": {
+    "ok": true,
+    "detail": 0.5738
+   },
+   "probe score < 0.5 on the tick before": {
+    "ok": true,
+    "detail": 0.1299
+   },
+   "no probe crossing earlier than the recorded tick": {
+    "ok": true,
+    "detail": null
+   },
+   "pivot frame carries an emitted token": {
+    "ok": true,
+    "detail": "Switch"
+   },
+   "pivot frame role switched to gen_b": {
+    "ok": true,
+    "detail": "gen_b"
+   },
+   "event log filled with tick rows": {
+    "ok": true,
+    "detail": "65 rows"
+   },
+   "live runtime reachable": {
+    "ok": true,
+    "detail": "stub (tiny QA trunk; no trained probe)"
+   },
+   "typed fact streamed into the event channel": {
+    "ok": true,
+    "detail": "143 event ticks"
+   },
+   "live pivot recorded": {
+    "ok": true,
+    "detail": 143
+   },
+   "live pivot on the event's last tick": {
+    "ok": true,
+    "detail": "143 == 143"
+   },
+   "live probe crossed before the pivot": {
+    "ok": true,
+    "detail": "95 < 143"
+   },
+   "live generation resumed after the pivot": {
+    "ok": true,
+    "detail": "3 gen_b ticks"
+   }
+  },
+  "replay_markers": {
+   "eventStart": 50,
+   "eventEnd": 60,
+   "probeCross": 50,
+   "firstPost": 60,
+   "pivot": 60
+  },
+  "live_markers": {
+   "eventStart": 94,
+   "eventEnd": 143,
+   "probeCross": 95,
+   "firstPost": 143,
+   "pivot": 143
+  },
+  "screenshots": [
+   "reports/phase5-demo-qa/01-replay-loaded.png",
+   "reports/phase5-demo-qa/02-mid-generation-awaiting-barge.png",
+   "reports/phase5-demo-qa/03-probe-crossing.png",
+   "reports/phase5-demo-qa/04-pivot.png",
+   "reports/phase5-demo-qa/05-live-loaded.png",
+   "reports/phase5-demo-qa/06-live-typed-pivot.png"
+  ]
+ },
+ "limitations": [
+  "The trained Phase-4 weights (LoRA adapter, channel vectors, probes) were never persisted - the Colab VM was ephemeral. The shipped demo therefore plays the recorded stream; live inference is implemented and unit-tested on a random-weight CPU trunk but cannot show real English until a checkpoint exists.",
+  "In replay mode the probe crossing tick is the recorded one; only the score curve between ticks is interpolated, because per-tick probe logits were not exported.",
+  "Replay mode is a recording: 'deliver interruption' seeks the playhead to the recorded interruption tick; it does not change what the model receives.",
+  "Cat-5 (long horizon) was excluded from the Phase-4 probe bundles, so its crossing tick is rule-derived (interruption start) and flagged probe_cross_recorded=false.",
+  "Only held-out Phase-4 test episodes are shown; arbitrary typed facts are a live-mode feature."
+ ]
+}

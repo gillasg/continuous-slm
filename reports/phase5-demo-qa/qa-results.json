@@ -1,0 +1,201 @@
+{
+ "started": "2026-12-10T23:14:04",
+ "checks": {
+  "caveat banner visible": {
+   "ok": true,
+   "detail": "research demo\nresearch demo, not a product. single seed, one phase-4 training ru"
+  },
+  "catalogue loaded": {
+   "ok": true,
+   "detail": "26 episodes"
+  },
+  "paused just before the interruption": {
+   "ok": true,
+   "detail": "cursor tick 50 == arrival 50"
+  },
+  "probe crossing recorded": {
+   "ok": true,
+   "detail": "tick 50"
+  },
+  "first post-event emission recorded": {
+   "ok": true,
+   "detail": "tick 60"
+  },
+  "probe crosses BEFORE the emitted pivot": {
+   "ok": true,
+   "detail": "50 < 60 (lead 10 ticks)"
+  },
+  "lead matches the recorded phase-4 lead": {
+   "ok": true,
+   "detail": "10 vs 10"
+  },
+  "pivot lands on the interruption's last tick (sub-tick)": {
+   "ok": true,
+   "detail": "60 == 60"
+  },
+  "zero extra ticks after the interruption ends": {
+   "ok": true,
+   "detail": 0
+  },
+  "DOM shows 0-tick pivot latency": {
+   "ok": true,
+   "detail": "0 ticks"
+  },
+  "probe score >= 0.5 at the crossing tick": {
+   "ok": true,
+   "detail": 0.5738
+  },
+  "probe score < 0.5 on the tick before": {
+   "ok": true,
+   "detail": 0.1299
+  },
+  "no probe crossing earlier than the recorded tick": {
+   "ok": true,
+   "detail": null
+  },
+  "pivot frame carries an emitted token": {
+   "ok": true,
+   "detail": "Switch"
+  },
+  "pivot frame role switched to gen_b": {
+   "ok": true,
+   "detail": "gen_b"
+  },
+  "event log filled with tick rows": {
+   "ok": true,
+   "detail": "65 rows"
+  },
+  "live runtime reachable": {
+   "ok": true,
+   "detail": "stub (tiny QA trunk; no trained probe)"
+  },
+  "typed fact streamed into the event channel": {
+   "ok": true,
+   "detail": "143 event ticks"
+  },
+  "live pivot recorded": {
+   "ok": true,
+   "detail": 143
+  },
+  "live pivot on the event's last tick": {
+   "ok": true,
+   "detail": "143 == 143"
+  },
+  "live probe crossed before the pivot": {
+   "ok": true,
+   "detail": "95 < 143"
+  },
+  "live generation resumed after the pivot": {
+   "ok": true,
+   "detail": "3 gen_b ticks"
+  }
+ },
+ "screenshots": [
+  "reports/phase5-demo-qa/01-replay-loaded.png",
+  "reports/phase5-demo-qa/02-mid-generation-awaiting-barge.png",
+  "reports/phase5-demo-qa/03-probe-crossing.png",
+  "reports/phase5-demo-qa/04-pivot.png",
+  "reports/phase5-demo-qa/05-live-loaded.png",
+  "reports/phase5-demo-qa/06-live-typed-pivot.png"
+ ],
+ "servers": {
+  "replay": {
+   "ok": true,
+   "mode": "replay",
+   "probe_source": "recorded-crossing/interpolated-curve",
+   "episodes": 26,
+   "replay": "/home/dev/continuous-slm/reports/replay-phase4-openended.json",
+   "metrics": "/home/dev/continuous-slm/reports/metrics-phase4-openended.json",
+   "ts": 1796940854.0500846
+  },
+  "live_tiny": {
+   "ok": true,
+   "mode": "live",
+   "probe_source": "stub (tiny QA trunk; no trained probe)",
+   "episodes": 4,
+   "replay": "/home/dev/continuous-slm/reports/replay-phase4-openended.json",
+   "metrics": "/home/dev/continuous-slm/reports/metrics-phase4-openended.json",
+   "ts": 1796940854.0599642
+  }
+ },
+ "replay_run": {
+  "meta": {
+   "id": 6,
+   "category": "barge_in",
+   "subtype": "lang_python",
+   "seed": 900000,
+   "mode": "replay",
+   "probe_source": "recorded-crossing/interpolated-curve",
+   "probe_threshold": 0.5,
+   "probe_cross_tick": 50,
+   "probe_lead_ticks": 10,
+   "mid_event": {
+    "role": "barge_in",
+    "start": 50,
+    "end": 60,
+    "text": "now in Python, please"
+   },
+   "probe_event": {
+    "role": "barge_in",
+    "start": 50,
+    "end": 60
+   },
+   "arrival_tick": 50,
+   "first_post_event_emission_tick": 60,
+   "pivot_latency_from_event_end_ticks": 0,
+   "pass": true,
+   "score": {
+    "pass": true
+   },
+   "gen_texts": {
+    "gen_a": "Rainbows forms when the two streams collide, so the V shape comes from the intersection of the two streams. And the V shape is what matters here because",
+    "gen_b": "Switching to code:\n```python\n# rainbows in short\ndef explain():\n    print(\"A rainbow is the V shape formed when two streams collide.\")\n\nexplain()\n```"
+   },
+   "events": [
+    {
+     "role": "initial_request",
+     "start": 0,
+     "end": 18,
+     "text": "Explain how rainbows form to me simply."
+    },
+    {
+     "role": "barge_in",
+     "start": 50,
+     "end": 60,
+     "text": "now in Python, please"
+    }
+   ],
+   "ticks": 101,
+   "false_alarms": 0
+  },
+  "markers": {
+   "eventStart": 50,
+   "eventEnd": 60,
+   "probeCross": 50,
+   "firstPost": 60,
+   "pivot": 60
+  },
+  "dom": {
+   "pivotLat": "0 ticks",
+   "lead": "10 ticks",
+   "crossTick": "50",
+   "probeVal": "0.90",
+   "flash": "PIVOT @ tick 60 \u00b7 0 ticks after the interruption finished \u00b7 probe crossed 10 ticks earlier"
+  },
+  "frames": 64
+ },
+ "live_run": {
+  "markers": {
+   "eventStart": 94,
+   "eventEnd": 143,
+   "probeCross": 95,
+   "firstPost": 143,
+   "pivot": 143
+  },
+  "summary": null,
+  "event_frames": 143,
+  "gen_b_frames": 3
+ },
+ "ok": true,
+ "finished": "2026-12-10T23:15:11"
+}

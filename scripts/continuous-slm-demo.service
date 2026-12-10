@@ -1,0 +1,21 @@
+[Unit]
+Description=continuous-slm phase 5 live full-duplex demo (WebSocket)
+Documentation=https://github.com/gillasg/continuous-slm
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/continuous-slm
+Environment=PYTHONPATH=%h/continuous-slm/src
+Environment=OMP_NUM_THREADS=1
+Environment=PYTHONUNBUFFERED=1
+Environment=CONTINUOUS_SLM_DEMO_PORT=8770
+ExecStart=%h/venvs/cs-demo/bin/python -m continuous_slm.demo --host 0.0.0.0 --port ${CONTINUOUS_SLM_DEMO_PORT}
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=default.target

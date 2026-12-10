@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>continuous-slm · phase 5 · live full-duplex demo</title>
+<style>
+  :root{
+    --bg:#0a0c10; --panel:#11141a; --panel2:#0d1015; --line:rgba(255,255,255,.085);
+    --ink:#e6ecf3; --dim:#8b97a8; --faint:#5a6678;
+    --gen:#8ad7ff; --ev:#e9b46a; --probe:#c792ea; --pivot:#ff6b6b; --ok:#5ad19a;
+    --mono:ui-monospace,SFMono-Regular,"JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+    --serif:"Iowan Old Style",Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:
+      radial-gradient(1200px 600px at 78% -10%,rgba(199,146,234,.09),transparent 60%),
+      radial-gradient(900px 500px at 10% 0%,rgba(138,215,255,.07),transparent 55%),
+      var(--bg);
+    color:var(--ink);font:14px/1.5 var(--sans);
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:14px 22px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(255,255,255,.025),transparent);
+  }
+  .brand{font:600 13px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+  .brand b{color:var(--ink);letter-spacing:.06em}
+  .brand .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);
+    box-shadow:0 0 10px var(--ok);margin-right:9px;vertical-align:1px;animation:pulse 2.4s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+  .hud{display:flex;gap:18px;align-items:center}
+  .hud .item{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+  .hud .item label{font:10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+  .hud .item b{font:600 13px/1.2 var(--mono);color:var(--ink)}
+  #modeBadge{color:var(--probe)}
+  .caveat{
+    display:flex;gap:10px;align-items:flex-start;
+    margin:12px 22px 0;padding:11px 14px;border:1px solid rgba(233,180,106,.32);
+    background:linear-gradient(90deg,rgba(233,180,106,.12),rgba(233,180,106,.03));
+    border-radius:9px;color:#f2d9b3;font-size:12.5px;line-height:1.45;
+  }
+  .caveat b{color:#ffd08a;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;padding-top:1px}
+  main{
+    display:grid;grid-template-columns:minmax(0,1.42fr) minmax(360px,1fr);
+    gap:16px;padding:14px 22px 26px;align-items:start;
+  }
+  @media (max-width:1080px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:11px;overflow:hidden}
+  .card-h{
+    display:flex;align-items:center;gap:10px;padding:8px 13px;border-bottom:1px solid var(--line);
+    font:11px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;color:var(--dim);
+    background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);
+  }
+  .card-h .ch{margin-left:auto;font-size:10px;letter-spacing:.1em;color:var(--faint)}
+  .badge{font:600 10px/1 var(--mono);letter-spacing:.1em;padding:3px 6px;border-radius:5px;
+    border:1px solid rgba(138,215,255,.35);color:var(--gen);background:rgba(138,215,255,.08)}
+  .badge.b{color:var(--pivot);border-color:rgba(255,107,107,.35);background:rgba(255,107,107,.08)}
+  .stream{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  select,button,textarea{font-family:inherit}
+  select{
+    flex:1;min-width:220px;background:var(--panel2);color:var(--ink);border:1px solid var(--line);
+    border-radius:8px;padding:9px 10px;font:12.5px var(--mono);outline:none;
+  }
+  button{
+    background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+    padding:9px 13px;font:600 12px/1 var(--mono);letter-spacing:.05em;cursor:pointer;
+    transition:border-color .15s,background .15s,transform .06s;
+  }
+  button:hover{border-color:rgba(255,255,255,.22);background:#161a21}
+  button:active{transform:translateY(1px)}
+  button.primary{border-color:rgba(138,215,255,.45);color:#bfe9ff;background:rgba(138,215,255,.1)}
+  button.danger{border-color:rgba(255,107,107,.5);color:#ffc2c2;background:rgba(255,107,107,.12)}
+  button.armed{animation:arm 1.1s infinite}
+  @keyframes arm{0%,100%{box-shadow:0 0 0 0 rgba(255,107,107,.0)}50%{box-shadow:0 0 0 5px rgba(255,107,107,.13)}}
+  button:disabled{opacity:.35;cursor:not-allowed}
+  .chk{display:flex;gap:7px;align-items:center;font:11.5px var(--mono);color:var(--dim);user-select:none;cursor:pointer}
+  .chk input{accent-color:#8ad7ff}
+  .mono{font:12.5px/1.65 var(--mono)}
+  #req,#evtext{padding:11px 13px;min-height:38px;color:#c8d3e0;white-space:pre-wrap;word-break:break-word}
+  #evtext{color:#f0d3a4}
+  .reply-text{
+    padding:14px 16px;min-height:150px;max-height:34vh;overflow:auto;
+    font:16px/1.62 var(--serif);color:#eef3f9;white-space:pre-wrap;word-break:break-word;
+  }
+  .reply-text .seg{display:block}
+  .reply-text .caret{display:inline-block;width:7px;height:17px;background:var(--gen);
+    vertical-align:-3px;animation:blink 1s steps(2) infinite;margin-left:1px}
+  @keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+  .reply-text .idle{color:var(--faint);font-size:12px;font-family:var(--mono)}
+  .reply-text .seg-break{
+    display:block;margin:12px 0 8px;padding-top:7px;border-top:1px dashed rgba(255,107,107,.4);
+    font:10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#ff9d9d;
+  }
+  .pivot-flash{
+    margin:0 13px 12px;padding:9px 12px;border-radius:8px;font:600 12px/1.3 var(--mono);
+    letter-spacing:.08em;color:#ffd7d7;border:1px solid rgba(255,107,107,.45);
+    background:linear-gradient(90deg,rgba(255,107,107,.18),rgba(255,107,107,.04));
+  }
+  .hidden{display:none!important}
+  .facts{display:flex;gap:8px}
+  .facts textarea{
+    flex:1;min-height:44px;max-height:110px;resize:vertical;background:var(--panel2);
+    color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 11px;
+    font:12.5px/1.5 var(--mono);outline:none;
+  }
+  .facts textarea:focus{border-color:rgba(199,146,234,.45)}
+  .instruments{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .gauge{padding:13px 14px 6px}
+  .gauge-num{font:600 40px/1 var(--mono);letter-spacing:-.02em;color:var(--ink);transition:color .2s}
+  .gauge-num.hot{color:var(--probe)}
+  .gauge-bar{position:relative;height:10px;border-radius:6px;background:#1b1f27;margin:12px 0 10px;overflow:hidden}
+  #probefill{position:absolute;inset:0 auto 0 0;width:0%;border-radius:6px;
+    background:linear-gradient(90deg,#5a7bb8,var(--probe) 62%,#ff9de2);transition:width .18s ease-out}
+  .gauge-bar .thr{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:rgba(255,255,255,.55)}
+  #spark{width:100%;height:70px;display:block;margin-bottom:6px}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:6px 14px;
+    font:11.5px/1.4 var(--mono);color:var(--dim);border-top:1px solid rgba(255,255,255,.045)}
+  .kv b{color:var(--ink);font-weight:600}
+  .kv b.hot{color:var(--probe)}
+  .logcard{display:flex;flex-direction:column;min-height:0}
+  .log{height:34vh;overflow:auto;font:11.5px/1.55 var(--mono)}
+  .log table{width:100%;border-collapse:collapse}
+  .log th{
+    position:sticky;top:0;background:var(--panel);color:var(--faint);font-weight:500;
+    text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);font-size:10px;
+    letter-spacing:.09em;text-transform:uppercase;
+  }
+  .log td{padding:3px 8px;border-bottom:1px solid rgba(255,255,255,.03);vertical-align:top;color:#c3ccd8}
+  .log td.t{color:var(--faint);width:44px;text-align:right}
+  .log td.ev{color:var(--ev)}
+  .log td.gen{color:var(--gen)}
+  .log td.pr{color:var(--probe);width:52px;text-align:right}
+  .log tr.cross td{background:rgba(199,146,234,.12)}
+  .log tr.pivot td{background:rgba(255,107,107,.13)}
+  .log td.out{color:#e9eef5}
+  footer{padding:0 22px 26px;color:var(--faint);font:11px/1.6 var(--mono)}
+  footer b{color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span><b>continuous-slm</b> · phase 5 · live full-duplex</div>
+  <div class="hud">
+    <div class="item"><label>mode</label><b id="modeBadge">connecting</b></div>
+    <div class="item"><label>tick</label><b id="tickHud">0</b></div>
+    <div class="item"><label>ws</label><b id="wsHud">…</b></div>
+  </div>
+</header>
+
+<div class="caveat" id="caveat">
+  <b>research demo</b>
+  <span id="caveatText">Single seed, one training run, known weak slices shown on purpose: recipe fact-updates 3/7, silence drift past the trained horizon, lexical rubric limits.</span>
+</div>
+
+<main>
+  <section class="stream">
+    <div class="bar">
+      <select id="episode"></select>
+      <button id="loadBtn">load</button>
+      <label class="chk"><input type="checkbox" id="gate" checked> pause at interruption</label>
+    </div>
+
+    <div class="card">
+      <div class="card-h">incoming request <span class="ch">event channel · tick fed</span></div>
+      <div id="req" class="mono"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">assistant <span id="segBadge" class="badge">gen_a</span><span class="ch">generation channel</span></div>
+      <div id="reply" class="reply-text"><span class="caret"></span></div>
+      <div id="pivotFlash" class="pivot-flash hidden"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">interruption stream <span class="ch">event channel · same cache</span></div>
+      <div id="evtext" class="mono"></div>
+    </div>
+
+    <div class="bar">
+      <button id="playBtn" class="primary">▶ play</button>
+      <button id="pauseBtn">❚❚ pause</button>
+      <button id="stepBtn">step +1</button>
+      <span class="mono" style="color:var(--faint);margin-left:6px">speed</span>
+      <button class="speed" data-s="0.5">0.5×</button>
+      <button class="speed" data-s="1">1×</button>
+      <button class="speed" data-s="2">2×</button>
+      <button class="speed" data-s="4">4×</button>
+      <button id="bargeBtn" class="danger" style="margin-left:auto">⚡ deliver interruption</button>
+    </div>
+
+    <div class="facts">
+      <textarea id="factinput" placeholder="type a new fact / barge-in, then inject — live mode streams it into the running generation"></textarea>
+      <button id="injectBtn" class="primary">inject</button>
+    </div>
+  </section>
+
+  <aside class="instruments">
+    <div class="card">
+      <div class="card-h">interruption probe <span class="ch" id="probeSrc">…</span></div>
+      <div class="gauge">
+        <div class="gauge-num" id="probeVal">0.00</div>
+        <div class="gauge-bar"><div id="probeFill"></div><div class="thr"></div></div>
+        <canvas id="spark" width="340" height="70"></canvas>
+      </div>
+      <div class="kv"><span>crossed at tick</span><b id="crossTick" class="hot">—</b></div>
+      <div class="kv"><span>lead before emitted pivot</span><b id="leadTicks">—</b></div>
+      <div class="kv"><span>threshold</span><b>0.50 · linear probe on final hidden</b></div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">pivot &amp; latency</div>
+      <div class="kv"><span>pivot latency after interruption end</span><b id="pivotLat">—</b></div>
+      <div class="kv"><span>first post-event emission tick</span><b id="firstPost">—</b></div>
+      <div class="kv"><span>tick compute (server)</span><b id="tickMs">—</b></div>
+      <div class="kv"><span>progress</span><b id="prog">—</b></div>
+    </div>
+
+    <div class="card logcard">
+      <div class="card-h">event log <span class="ch">tick · channel · in → out</span></div>
+      <div class="log" id="log"></div>
+    </div>
+  </aside>
+</main>
+
+<footer>
+  <b>what is real:</b> every emitted token, tick number and event span in replay mode is the recorded Phase-4 output
+  (<span class="mono">replay-phase4-openended.json</span>); probe crossing ticks are the recorded per-episode crossings.
+  The probe <i>score</i> between ticks is interpolated — the Phase-4 probe weights were not persisted.
+  <span id="footProbe"></span>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const state = {
+    mode: null, probeSource: null, catalog: [], episode: null, meta: null,
+    frames: [], byTick: [], playing: false, speed: 1, ws: null,
+    markers: { eventStart: null, eventEnd: null, probeCross: null, firstPost: null, pivot: null },
+    probeSeries: [], genA: "", genB: "", alert: "", requestText: "", eventText: "",
+    phase: "idle", awaitingBarge: false, reachable: false,
+  };
+  window.__demo = state;
+
+  const esc = (s) => String(s ?? "").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+  // ---------- websocket ----------
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    const ws = new WebSocket(`${proto}://${location.host}/ws`);
+    state.ws = ws;
+    $("wsHud").textContent = "…";
+    ws.onopen = () => { $("wsHud").textContent = "open"; ws.send(JSON.stringify({type: "hello"})); };
+    ws.onclose = () => { $("wsHud").textContent = "closed"; setTimeout(connect, 1200); };
+    ws.onerror = () => { $("wsHud").textContent = "error"; };
+    ws.onmessage = (ev) => {
+      let msg; try { msg = JSON.parse(ev.data); } catch { return; }
+      handle(msg);
+    };
+  }
+  const send = (obj) => { if (state.ws && state.ws.readyState === 1) state.ws.send(JSON.stringify(obj)); };
+
+  function handle(msg) {
+    if (msg.type === "catalog") {
+      state.mode = msg.mode; state.probeSource = msg.probe_source;
+      state.catalog = msg.catalog;
+      state.reachable = true;
+      $("modeBadge").textContent = msg.mode;
+      $("probeSrc").textContent = msg.probe_source;
+      $("footProbe").textContent = "probe source: " + msg.probe_source;
+      if (msg.caveat) $("caveatText").textContent = msg.caveat;
+      const sel = $("episode"); sel.innerHTML = "";
+      msg.catalog.forEach((ep) => {
+        const o = document.createElement("option");
+        o.value = ep.id;
+        o.textContent = `#${ep.id}  ${ep.title}${ep.pass === true ? "  ✓" : ep.pass === false ? "  ✗" : ""}`;
+        sel.appendChild(o);
+      });
+      const live = msg.mode !== "replay";
+      $("bargeBtn").textContent = live ? "⚡ barge in" : "⚡ deliver interruption";
+      $("factinput").disabled = !live;
+      $("injectBtn").disabled = !live;
+      $("factinput").placeholder = live
+        ? "type a new fact / barge-in, then inject — it streams into the running generation"
+        : "replay mode: the recorded interruption is delivered with the button above";
+      loadEpisode();
+    } else if (msg.type === "meta") {
+      state.meta = msg.meta;
+      state.markers = { eventStart: null, eventEnd: null, probeCross: null, firstPost: null, pivot: null };
+      // The crossing is revealed when the stream reaches that tick (the
+      // recorded value stays in meta for the QA harness and the footer).
+      $("crossTick").textContent = "—";
+      $("leadTicks").textContent = "—";
+      $("pivotLat").textContent = state.meta.pivot_latency_from_event_end_ticks != null
+        ? state.meta.pivot_latency_from_event_end_ticks + " ticks" : "—";
+      $("firstPost").textContent = state.meta.first_post_event_emission_tick ?? "—";
+      $("prog").textContent = state.meta.ticks ? `0 / ${state.meta.ticks}` : "streaming";
+      if (state.episode !== state.meta.id) resetView();
+    } else if (msg.type === "tick") {
+      onFrame(msg.frame);
+    } else if (msg.type === "awaiting_barge") {
+      state.awaitingBarge = true;
+      state.playing = false;
+      $("bargeBtn").classList.add("armed");
+      $("pivotFlash").classList.remove("hidden");
+      $("pivotFlash").textContent = `INTERRUPTION PENDING · tick ${msg.tick} · press “deliver interruption” to stream it in`;
+    } else if (msg.type === "done") {
+      state.playing = false;
+      $("playBtn").disabled = false;
+      renderSummary(msg.summary);
+    } else if (msg.type === "error" || msg.type === "info") {
+      if (msg.type === "error") console.warn(msg.message);
+    }
+  }
+
+  // ---------- rendering ----------
+  function resetView() {
+    state.genA = ""; state.genB = ""; state.alert = ""; state.requestText = ""; state.eventText = "";
+    state.probeSeries = []; state.phase = "idle"; state.awaitingBarge = false;
+    $("req").textContent = ""; $("evtext").textContent = "";
+    $("reply").innerHTML = '<span class="caret"></span>';
+    $("log").innerHTML = '<table><thead><tr><th class="t">tick</th><th>chan</th><th>role</th><th>in</th><th>out</th><th>probe</th></tr></thead><tbody></tbody></table>';
+    $("probeVal").textContent = "0.00"; $("probeFill").style.width = "0%";
+    $("probeVal").classList.remove("hot");
+    $("pivotFlash").classList.add("hidden");
+    $("bargeBtn").classList.remove("armed");
+    $("segBadge").textContent = "gen_a"; $("segBadge").className = "badge";
+    $("pivotLat").textContent = "—"; $("firstPost").textContent = "—";
+    drawSpark();
+  }
+
+  function onFrame(f) {
+    if (f.tick === state.markers.eventStart) { /* noop */ }
+    state.frames.push(f);
+    state.byTick[f.tick] = f;
+    $("tickHud").textContent = f.tick;
+    if (state.meta && state.meta.ticks) $("prog").textContent = `${Math.min(f.tick + 1, state.meta.ticks)} / ${state.meta.ticks}`;
+    if (f.dt_ms != null) $("tickMs").textContent = f.dt_ms + " ms";
+    else if (f.server_ms != null) $("tickMs").textContent = f.server_ms + " ms";
+
+    const isEvent = f.channel === "event";
+    if (isEvent) {
+      const inRole = f.in_role || f.role;
+      if (inRole !== "initial_request") {
+        if (state.markers.eventStart === null) state.markers.eventStart = f.tick;
+        state.markers.eventEnd = f.tick;
+      }
+      const hidden = f.in.startsWith("<|im") || f.in === "user" || f.in === "assistant";
+      const shown = hidden ? "" : f.in;
+      if (f.role === "initial_request") state.requestText += shown;
+      else state.eventText += shown;
+      $("req").textContent = state.requestText.replace(/\n{3,}/g, "\n\n").trim();
+      $("evtext").textContent = state.eventText.replace(/\n{3,}/g, "\n\n").trim();
+      $("evtext").scrollTop = $("evtext").scrollHeight;
+    }
+
+    if (f.out != null) {
+      const prevRole = state.lastRole;
+      const newSeg = (f.role !== prevRole) && (f.role === "gen_b" || f.role === "alert");
+      if (newSeg) {
+        state.markers.pivot = f.tick;
+        state.phase = f.role;
+        $("segBadge").textContent = f.role;
+        $("segBadge").className = "badge b";
+        const lat = (state.markers.eventEnd != null) ? f.tick - state.markers.eventEnd : null;
+        if (state.markers.firstPost === null) {
+          state.markers.firstPost = f.tick;
+          $("firstPost").textContent = f.tick;
+          $("pivotLat").textContent = lat != null ? lat + " ticks" : "—";
+        }
+        const probeTick = state.markers.probeCross;
+        if (probeTick != null && probeTick < f.tick) {
+          $("leadTicks").textContent = (f.tick - probeTick) + " ticks";
+        }
+        insertSegBreak(f.role, f.tick, lat, probeTick);
+        $("pivotFlash").classList.remove("hidden");
+        $("pivotFlash").textContent =
+          `PIVOT @ tick ${f.tick} · ${lat} tick${lat === 1 ? "" : "s"} after the interruption finished`
+          + (probeTick != null && probeTick < f.tick ? ` · probe crossed ${f.tick - probeTick} ticks earlier` : "");
+      }
+      const txt = f.out;
+      if (txt.trim() === "<idle>") {
+        state.idleCount = (state.idleCount || 0) + 1;
+        if (state.idleCount <= 60) appendGen(`<span class="idle">·</span>`);
+      } else {
+        appendGen(esc(txt).replace(/\n/g, "<br>"));
+      }
+      state.lastRole = f.role;
+    }
+
+    if (f.cross && state.markers.probeCross === null) {
+      state.markers.probeCross = f.tick;
+      $("crossTick").textContent = f.tick;
+      const target = state.meta && state.meta.first_post_event_emission_tick;
+      if (target != null) $("leadTicks").textContent = (target - f.tick) + " ticks";
+      state.phase = "crossed";
+    }
+
+    if (f.probe != null) {
+      state.probeSeries.push(f.probe);
+      const v = f.probe;
+      $("probeVal").textContent = v.toFixed(2);
+      $("probeFill").style.width = Math.max(0, Math.min(100, v * 100)) + "%";
+      $("probeVal").classList.toggle("hot", v >= 0.5);
+      drawSpark();
+    }
+    logRow(f);
+    scrollLog();
+  }
+
+  function insertSegBreak(role, tick, lat, probeTick) {
+    const reply = $("reply");
+    const caret = reply.querySelector(".caret");
+    if (caret) caret.remove();
+    const div = document.createElement("div");
+    div.className = "seg-break";
+    div.textContent =
+      `▸ ${role} · pivot at tick ${tick}` +
+      (lat != null ? ` · ${lat} ticks after the interruption ended` : "") +
+      (probeTick != null && probeTick < tick ? ` · probe crossed at ${probeTick}` : "");
+    reply.appendChild(div);
+    reply.appendChild(Object.assign(document.createElement("span"), {className: "caret"}));
+  }
+
+  function appendGen(htmlFragment) {
+    const reply = $("reply");
+    const caret = reply.querySelector(".caret");
+    if (caret) caret.remove();
+    const span = document.createElement("span");
+    span.className = "seg";
+    span.style.display = "inline";
+    span.innerHTML = htmlFragment;
+    reply.appendChild(span);
+    reply.appendChild(Object.assign(document.createElement("span"), {className: "caret"}));
+    reply.scrollTop = reply.scrollHeight;
+  }
+
+  function logRow(f) {
+    const tbody = $("log").querySelector("tbody");
+    if (!tbody) return;
+    const tr = document.createElement("tr");
+    if (f.cross) tr.className = "cross";
+    if (f.out != null && (f.role === "gen_b" || f.role === "alert") && state.markers.firstPost === f.tick) tr.className = "pivot";
+    tr.innerHTML =
+      `<td class="t">${f.tick}</td>` +
+      `<td class="${f.channel === "event" ? "ev" : "gen"}">${f.channel}</td>` +
+      `<td>${esc(f.role)}</td>` +
+      `<td class="${f.channel === "event" ? "ev" : ""}">${esc(f.in)}</td>` +
+      `<td class="out">${f.out != null ? esc(f.out) : '<span style="color:#39414d">·</span>'}</td>` +
+      `<td class="pr">${f.probe != null ? f.probe.toFixed(2) : "—"}</td>`;
+    tbody.appendChild(tr);
+  }
+  function scrollLog() { const l = $("log"); l.scrollTop = l.scrollHeight; }
+
+  function drawSpark() {
+    const c = $("spark"), ctx = c.getContext("2d");
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(255,255,255,.10)";
+    ctx.beginPath(); ctx.moveTo(0, H - H * 0.5); ctx.lineTo(W, H - H * 0.5); ctx.stroke();
+    const data = state.probeSeries.slice(-110);
+    if (data.length < 2) return;
+    const step = W / Math.max(1, data.length - 1);
+    ctx.beginPath();
+    data.forEach((v, i) => {
+      const x = i * step, y = H - Math.max(0, Math.min(1, v)) * (H - 2) - 1;
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.strokeStyle = "rgba(199,146,234,.95)";
+    ctx.lineWidth = 1.6; ctx.stroke();
+    const grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "rgba(199,146,234,.28)"); grad.addColorStop(1, "rgba(199,146,234,0)");
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+  }
+
+  function renderSummary(s) {
+    if (!s) return;
+    if (s.probe_cross_tick != null) $("crossTick").textContent = s.probe_cross_tick;
+    if (s.pivot_latency_from_event_end_ticks != null) $("pivotLat").textContent = s.pivot_latency_from_event_end_ticks + " ticks";
+    if (s.first_post_event_emission_tick != null) $("firstPost").textContent = s.first_post_event_emission_tick;
+    if (s.probe_lead_ticks != null) $("leadTicks").textContent = s.probe_lead_ticks + " ticks";
+    state.summary = s;
+    $("bargeBtn").classList.remove("armed");
+  }
+
+  // ---------- controls ----------
+  function loadEpisode() {
+    const id = parseInt($("episode").value || "0", 10);
+    state.episode = id;
+    resetView();
+    send({type: "load", id, gate: $("gate").checked});
+    $("playBtn").disabled = false;
+  }
+  $("loadBtn").onclick = loadEpisode;
+  $("episode").onchange = loadEpisode;
+  $("playBtn").onclick = () => { state.playing = true; $("bargeBtn").classList.remove("armed"); send({type: "play", speed: state.speed}); };
+  $("pauseBtn").onclick = () => { state.playing = false; send({type: "pause"}); };
+  $("stepBtn").onclick = () => { state.playing = false; send({type: "pause"}); send({type: "step"}); };
+  document.querySelectorAll("button.speed").forEach(b => b.onclick = () => {
+    state.speed = parseFloat(b.dataset.s);
+    document.querySelectorAll("button.speed").forEach(x => x.classList.remove("primary"));
+    b.classList.add("primary");
+    send({type: "speed", speed: state.speed});
+  });
+  $("bargeBtn").onclick = () => {
+    const text = $("factinput").value.trim();
+    send({type: "barge", text, play: true});
+    $("bargeBtn").classList.remove("armed");
+    $("pivotFlash").classList.add("hidden");
+    state.awaitingBarge = false;
+  };
+  $("injectBtn").onclick = () => {
+    const text = $("factinput").value.trim();
+    if (!text) return;
+    send({type: "barge", text, play: true});
+    $("factinput").value = "";
+  };
+  $("gate").onchange = () => send({type: "load", id: state.episode, gate: $("gate").checked});
+
+  connect();
+})();
+</script>
+</body>
+</html>

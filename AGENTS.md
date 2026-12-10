@@ -22,7 +22,14 @@ synthetic generator whose composite labels are correct by construction.
   silent monitor, distractor immunity, long horizon), turn-based + polling
   baselines, brain-monitor probes; results in
   `reports/phase4-openended-fullduplex.md` + `metrics-phase4-openended.json`.
-  **Stop after Phase 4; no Phase 5 without a new approved spec.**
+  **Phase 5 (Part A, approved): live WebSocket full-duplex demo** —
+  `src/continuous_slm/demo/` serves a single self-contained page with a
+  tick-by-tick stream of the recorded Phase-4 run (replay runtime, torch-free)
+  plus a real live runtime (`--live --ckpt`, needs a saved checkpoint), a live
+  interruption-probe meter, an event log, a systemd user unit and headless
+  Playwright QA (`scripts/qa_demo_playwright.py`); results in
+  `reports/phase5-live-demo.md` + `metrics-phase5-demo.json`. Phase 5 Part B
+  (recipe fact-update + long-horizon silence fixes) is not started.
 - Phase 4 backbone: `Qwen/Qwen3.5-2B` instruct (public, ungated,
   Apache-2.0; verified live on HF), rank-16 LoRA always-on per the Phase 4
   spec (Q/K/V/O + MLP) plus the Dual-Channel Stream Adapter (learned
@@ -102,11 +109,17 @@ python -m continuous_slm.benchmark2 --device cuda \
     --model-id Qwen/Qwen3.5-2B-Base --epochs 10 \
     --out reports/metrics-phase2.json --replay-out reports/replay-phase2.json
 
+# Phase 5 demo (CPU host): replay runtime + systemd unit + headless QA
+python -m continuous_slm.demo --host 0.0.0.0 --port 8770
+python scripts/qa_demo_playwright.py       # 22 tick-ordering assertions
+python scripts/build_demo_metrics.py
+
 # Phase 4 real run (Colab L4): see scripts/colab_bootstrap4.py (env-counted)
 python -m continuous_slm.benchmark4 --device cuda \
     --model-id Qwen/Qwen3.5-2B --epochs 3 \
     --out reports/metrics-phase4-openended.json \
-    --replay-out reports/replay-phase4-openended.json
+    --replay-out reports/replay-phase4-openended.json \
+    --save-dir reports/ckpt-phase4   # persists LoRA + channels + probe for the live demo
 ```
 
 ## Layout
@@ -128,4 +141,10 @@ python -m continuous_slm.benchmark4 --device cuda \
 - `scripts/colab_bootstrap.py` — Phase 1 exec entrypoint inside the Colab VM.
 - `scripts/colab_bootstrap2.py` — Phase 2-3 exec entrypoint inside the Colab VM.
 - `scripts/colab_bootstrap4.py` — Phase 4 exec entrypoint inside the Colab VM (env-counted smoke/full).
-- `reports/` — Phase 1 report + metrics; Phase 2-3 report + metrics + replay JSON; Phase 4 report + metrics + replay JSON.
+- `src/continuous_slm/demo/` — Phase 5 Part A live demo: `server.py` (FastAPI + WebSocket),
+  `timeline.py` (recorded replay runtime), `live.py` (real model runtime), `static/index.html`
+  (single-file UI).
+- `scripts/continuous-slm-demo.service` + `scripts/install-demo-service.sh` — systemd user unit.
+- `scripts/qa_demo_playwright.py` — headless tick-ordering QA (+ screenshots in `reports/phase5-demo-qa/`).
+- `scripts/build_demo_metrics.py` — writes `reports/metrics-phase5-demo.json`.
+- `reports/` — Phase 1 report + metrics; Phase 2-3 report + metrics + replay JSON; Phase 4 report + metrics + replay JSON; Phase 5 demo report + metrics + QA screenshots.

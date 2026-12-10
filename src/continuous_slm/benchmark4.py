@@ -111,6 +111,35 @@ def _latency_stats(values) -> dict:
             "values_ticks": [int(v) for v in vals]}
 
 
+def save_demo_checkpoint(stream_model, probes: dict, out_dir, meta: dict) -> dict:
+    """Persist what the live demo runtime needs: LoRA adapter, channel
+    offsets and the interruption probe (the Phase-4 run kept these in the
+    ephemeral Colab session, so the demo could only replay until now)."""
+    from pathlib import Path
+    root = Path(out_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    ad = stream_model.stream_adapter
+    torch.save({"event_vec": ad.event_vec.detach().cpu(),
+                "gen_vec": ad.gen_vec.detach().cpu()},
+               str(root / "adapter_vecs.pt"))
+    saved = {"adapter_vecs": True, "lora": False, "probe": False, "dir": str(root)}
+    try:
+        stream_model.backbone_outer.save_pretrained(str(root / "adapter"))
+        saved["lora"] = True
+    except Exception as exc:  # noqa: BLE001
+        saved["lora_error"] = f"{type(exc).__name__}: {exc}"
+    probe = probes.get("interruption_detected")
+    if probe is not None:
+        lin = probe["model"]
+        torch.save({"weight": lin.weight.detach().cpu(),
+                    "bias": lin.bias.detach().cpu(),
+                    "mu": probe["mu"], "sd": probe["sd"]},
+                   str(root / "probe_interruption.pt"))
+        saved["probe"] = True
+    (root / "ckpt-info.json").write_text(json.dumps(meta, indent=1))
+    return saved
+
+
 def _clean_record(rec: dict) -> dict:
     out = {k: v for k, v in rec.items()
            if k not in ("_hidden", "steps", "emissions", "per_tick_ms", "vram_mb_series")}
@@ -281,9 +310,21 @@ def run(args) -> dict:
     probe_train = collect_tf_hidden(stream_model, probe_train_eps, tokenizer, ids, device)
     probe_val = collect_tf_hidden(stream_model, probe_val_eps, tokenizer, ids, device)
     probe_test = collect_tf_hidden(stream_model, probe_test_eps, tokenizer, ids, device)
+    probe_sink: dict = {}
     probes_result = train_and_evaluate_probes4(probe_train, probe_val, probe_test, device=device,
-                                               streaming_records_by_seed=probe_records_by_seed)
+                                               streaming_records_by_seed=probe_records_by_seed,
+                                               probe_sink=probe_sink)
     print(f"probe test: {json.dumps(probes_result['test'])[:800]}", flush=True)
+    ckpt_info = None
+    if getattr(args, "save_dir", None):
+        ckpt_info = save_demo_checkpoint(
+            stream_model, probe_sink, args.save_dir,
+            {"model_id": args.model_id, "dtype": args.dtype,
+             "window_tokens": PRIMARY_WINDOW_TOKENS,
+             "trainable_params": int(train_info.get("trainable_param_count", 0)),
+             "best_epoch": train_info.get("best_epoch"),
+             "note": "saved for continuous_slm.demo live runtime"})
+        print(f"demo checkpoint: {ckpt_info}", flush=True)
 
     # ---- summaries --------------------------------------------------------------
     def _mode_summary(records):
@@ -393,6 +434,7 @@ def run(args) -> dict:
         "transcripts": transcripts,
         "turnbased_records": [_clean_record(r) for r in turn_records],
         "polling_records": [_clean_record(r) for r in poll_records],
+        "demo_checkpoint": ckpt_info,
         "replay": {"path": str(replay_path), "bytes": int(replay_bytes),
                    "episodes": int(len(replay.get("episodes", [])))},
         "wall_time_s": float(time.perf_counter() - started_all),
@@ -493,6 +535,8 @@ def main(argv=None) -> int:
     p.add_argument("--skip-ablation", action="store_true")
     p.add_argument("--out", default="reports/metrics-phase4-openended.json")
     p.add_argument("--replay-out", default="reports/replay-phase4-openended.json")
+    p.add_argument("--save-dir", default=None,
+                   help="persist LoRA adapter + channels + interruption probe for the demo")
     args = p.parse_args(argv)
 
     metrics = run(args)
