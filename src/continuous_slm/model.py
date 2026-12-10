@@ -429,3 +429,27 @@ def apply_rank8_lora(stream_model: StreamingSLM, rank: int = 8):
     stream_model.backbone_outer = wrapped
     stream_model.refresh_after_peft()
     return stream_model
+
+
+# Phase 4 target modules: attention Q/K/V/O plus the MLP projections.
+PHASE4_LORA_TARGETS = ["q_proj", "k_proj", "v_proj", "o_proj",
+                       "gate_proj", "up_proj", "down_proj"]
+
+
+def apply_lora(stream_model: StreamingSLM, rank: int = 16,
+               target_modules=None):
+    """Wrap the backbone with LoRA of the given rank/targets (Phase 4:
+    rank-16 on Q/K/V/O + MLP). Projector/head are untouched."""
+    from peft import LoraConfig, get_peft_model
+
+    config = LoraConfig(
+        r=rank,
+        lora_alpha=2 * rank,
+        lora_dropout=0.0,
+        target_modules=list(target_modules or PHASE4_LORA_TARGETS),
+        task_type="CAUSAL_LM",
+    )
+    wrapped = get_peft_model(stream_model.backbone_outer, config)
+    stream_model.backbone_outer = wrapped
+    stream_model.refresh_after_peft()
+    return stream_model
