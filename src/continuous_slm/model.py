@@ -19,6 +19,15 @@ Bounded state: at streaming inference the KV cache is trimmed to
 (StreamingLLM-style sink + rolling window). ``window=None`` keeps the
 whole episode (episodes are <=100 ticks, so this is the no-eviction
 reference condition, not an unbounded serving claim).
+
+Phase 2 backbone note (Qwen3.5): 18 of 24 layers are linear-attention
+(gated delta rule) layers whose cache state is a fixed-size recurrent /
+conv state, not a position KV list; only the 6 full-attention layers
+carry keys/values.  ``trim_cache`` therefore trims keys/values where
+they exist (full-attention layers) and leaves the fixed-size recurrent
+states intact -- bounded state for the hybrid trunk is "rolling KV cap
+on full-attention layers + fixed-size recurrent state per linear
+layer", and reports must say so rather than claim a pure KV cap.
 """
 
 from __future__ import annotations
@@ -74,14 +83,17 @@ class ClassificationHead(nn.Module):
 
 
 def _inner_model(backbone: nn.Module) -> nn.Module:
-    """Return the transformer trunk for a ForCausalLM or a bare trunk.
+    """Return the text transformer trunk for a ForCausalLM or a bare trunk.
 
     Handles plain models and PEFT-wrapped models
     (``PeftModel.base_model.model`` is the ForCausalLM, whose ``.model``
-    is the trunk; older PEFT layouts are probed defensively).
+    is the trunk; older PEFT layouts are probed defensively).  For
+    multimodal conditional-generation wrappers (Qwen3.5
+    ``ForConditionalGeneration``) the text trunk lives at
+    ``.model.language_model``.
     """
     model = backbone
-    for _ in range(4):
+    for _ in range(5):
         if hasattr(model, "base_model") and hasattr(model, "get_base_model"):
             try:
                 model = model.get_base_model()
@@ -89,12 +101,44 @@ def _inner_model(backbone: nn.Module) -> nn.Module:
             except Exception:
                 pass
         inner = getattr(model, "model", None)
-        if inner is not None and hasattr(inner, "embed_tokens"):
-            return inner
+        if inner is not None:
+            lang = getattr(inner, "language_model", None)
+            if lang is not None and hasattr(lang, "embed_tokens"):
+                return lang
+            if hasattr(inner, "embed_tokens"):
+                return inner
+        lang = getattr(model, "language_model", None)
+        if lang is not None and hasattr(lang, "embed_tokens"):
+            return lang
         if hasattr(model, "embed_tokens"):
             return model
         break
     return model
+
+
+def resolve_lm_head(backbone: nn.Module) -> nn.Module | None:
+    """Find the LM head module on an outer/backbone object, if present.
+
+    Qwen3_5ForCausalLM exposes ``lm_head`` at the outer level; a bare
+    text trunk (tiny smoke backbone) has none and callers fall back to
+    the tied embedding matrix via :meth:`StreamingSLM.lm_logits`.
+    """
+    model = backbone
+    for _ in range(5):
+        head = getattr(model, "lm_head", None)
+        if head is not None:
+            return head
+        if hasattr(model, "base_model") and hasattr(model, "get_base_model"):
+            try:
+                model = model.get_base_model()
+                continue
+            except Exception:
+                break
+        inner = getattr(model, "model", None)
+        if inner is None or inner is model:
+            break
+        model = inner
+    return None
 
 
 def trim_cache(cache, sink: int = DEFAULT_SINK, window: int | None = None):
@@ -192,6 +236,58 @@ class StreamingSLM(nn.Module):
     def _apply_head(self, hidden: torch.Tensor) -> torch.Tensor:
         return self.head(hidden.float())
 
+    def lm_head_module(self):
+        """LM head of the outer backbone (None for a bare tiny trunk)."""
+        head = resolve_lm_head(self.backbone_outer)
+        if head is None:
+            head = resolve_lm_head(self._inner)
+        return head
+
+    def lm_logits(self, hidden: torch.Tensor) -> torch.Tensor:
+        """Next-token logits from trunk hidden states (..., d_model).
+
+        Uses the backbone ``lm_head`` when present; falls back to the
+        tied embedding matrix for bare trunks (tiny smoke backbone).
+        Hidden states are cast to the head weight dtype (callers often
+        pass fp32-normalized hiddens while the backbone runs in fp16).
+        """
+        head = self.lm_head_module()
+        if head is not None:
+            return head(hidden.to(head.weight.dtype))
+        embed = getattr(self._inner, "embed_tokens", None)
+        if embed is None:
+            raise RuntimeError("no lm_head and no embed_tokens to tie to")
+        return torch.nn.functional.linear(hidden.to(embed.weight.dtype), embed.weight)
+
+    def token_embeds(self, token_ids: torch.Tensor) -> torch.Tensor:
+        """Embedding lookup for real token ids through the trunk embedder."""
+        embed = getattr(self._inner, "embed_tokens", None)
+        if embed is None:
+            raise RuntimeError("backbone trunk has no embed_tokens")
+        return embed(token_ids)
+
+    def step_embeds(self, inputs_embeds: torch.Tensor, cache, position: int,
+                    window: int | None = None, sink: int = DEFAULT_SINK):
+        """One streaming tick from a pre-built embedding (B,1,d) or (1,d).
+
+        Returns (hidden_last (B,d) or (d,), cache).  This is the full-duplex
+        primitive: callers feed either a sensory-projector embedding
+        (world tick) or a real token embedding (generation tick) per tick.
+        """
+        if inputs_embeds.dim() == 2:
+            inputs_embeds = inputs_embeds.unsqueeze(0)
+            squeeze = True
+        else:
+            squeeze = False
+        position_ids = torch.tensor([[position]], device=inputs_embeds.device, dtype=torch.long)
+        out = self._trunk_forward(inputs_embeds, cache=cache,
+                                  position_ids=position_ids, use_cache=True)
+        cache = self._out_cache(out)
+        if window is not None:
+            cache = trim_cache(cache, sink=sink, window=window)
+        hidden = out.last_hidden_state[:, -1, :]
+        return (hidden[0] if squeeze else hidden), cache
+
     def _trunk_forward(self, inputs_embeds, attention_mask=None, cache=None,
                        position_ids=None, use_cache=False):
         kwargs = dict(inputs_embeds=inputs_embeds, attention_mask=attention_mask,
@@ -212,8 +308,17 @@ class StreamingSLM(nn.Module):
     def forward(self, x: torch.Tensor, attention_mask: torch.Tensor | None = None) -> torch.Tensor:
         """Full-episode forward (training / batched eval): (B,T,F) -> (B,T,3)."""
         inputs_embeds = self.embed_ticks(x)
-        out = self._trunk_forward(inputs_embeds, attention_mask=attention_mask,
-                                  use_cache=False)
+        try:
+            out = self._trunk_forward(inputs_embeds, attention_mask=attention_mask,
+                                      use_cache=False)
+        except Exception:
+            # Hybrid linear-attention trunks may reject padded attention
+            # masks; right-padding sits after real ticks and causal/
+            # recurrent layers cannot let it affect earlier positions.
+            if attention_mask is None:
+                raise
+            out = self._trunk_forward(inputs_embeds, attention_mask=None,
+                                      use_cache=False)
         return self._apply_head(out.last_hidden_state)
 
     def step(self, x_t: torch.Tensor, cache, position: int,
@@ -223,14 +328,22 @@ class StreamingSLM(nn.Module):
         if single:
             x_t = x_t.unsqueeze(0)
         inputs_embeds = self.embed_ticks(x_t.unsqueeze(1))  # (B,1,d)
-        position_ids = torch.tensor([[position]], device=x_t.device, dtype=torch.long)
-        out = self._trunk_forward(inputs_embeds, cache=cache,
-                                  position_ids=position_ids, use_cache=True)
-        cache = self._out_cache(out)
-        if window is not None:
-            cache = trim_cache(cache, sink=sink, window=window)
-        logits = self._apply_head(out.last_hidden_state[:, -1, :])
+        hidden, cache = self.step_embeds(inputs_embeds, cache, position,
+                                         window=window, sink=sink)
+        logits = self._apply_head(hidden)
         return (logits[0] if single else logits), cache
+
+    def hidden_forward(self, x: torch.Tensor, attention_mask: torch.Tensor | None = None) -> torch.Tensor:
+        """Full-episode trunk hidden states: (B,T,F) -> (B,T,d_model)."""
+        inputs_embeds = self.embed_ticks(x)
+        try:
+            out = self._trunk_forward(inputs_embeds, attention_mask=attention_mask,
+                                      use_cache=False)
+        except Exception:
+            if attention_mask is None:
+                raise
+            out = self._trunk_forward(inputs_embeds, attention_mask=None, use_cache=False)
+        return out.last_hidden_state
 
     @torch.no_grad()
     def predict_episode(self, features, window: int | None = None,
@@ -255,13 +368,45 @@ class StreamingSLM(nn.Module):
 
 def load_backbone(model_id: str, device: str = "cuda", dtype: str = "float16"):
     """Load a Hugging Face causal LM + tokenizer. Raises on failure so the
-    caller can fall back (and document the fallback) explicitly."""
+    caller can fall back (and document the fallback) explicitly.
+
+    Qwen3.5 checkpoints are ``Qwen3_5ForConditionalGeneration`` on the Hub
+    but ``AutoModelForCausalLM`` loads their text trunk as
+    ``Qwen3_5ForCausalLM`` (verified on the L4 probe, recorded in the
+    Phase 2 report); the multimodal loader is tried as a fallback.
+    """
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
     torch_dtype = getattr(torch, dtype)
-    model = AutoModelForCausalLM.from_pretrained(
-        model_id, torch_dtype=torch_dtype, attn_implementation="sdpa",
-    )
+    loaders = []
+    try:
+        from transformers import AutoModelForImageTextToText
+        loaders.append(AutoModelForImageTextToText)
+    except Exception:
+        pass
+    loaders.insert(0, AutoModelForCausalLM)
+    model = None
+    first_exc: Exception | None = None
+    for cls in loaders:
+        try:
+            model = cls.from_pretrained(
+                model_id, dtype=torch_dtype, attn_implementation="sdpa",
+            )
+            break
+        except TypeError:
+            try:
+                model = cls.from_pretrained(
+                    model_id, torch_dtype=torch_dtype, attn_implementation="sdpa",
+                )
+                break
+            except Exception as exc:  # noqa: BLE001 - re-raised below if all fail
+                if first_exc is None:
+                    first_exc = exc
+        except Exception as exc:  # noqa: BLE001
+            if first_exc is None:
+                first_exc = exc
+    if model is None:
+        raise first_exc if first_exc is not None else RuntimeError("backbone load failed")
     model.to(device)
     model.eval()
     tokenizer = AutoTokenizer.from_pretrained(model_id)

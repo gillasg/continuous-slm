@@ -1,6 +1,7 @@
 # Continuous-SLM — Project Rules
 
-Bounded-state decoupled-clocks continuous-stream benchmark (Phase 1 only).
+Bounded-state decoupled-clocks continuous-stream benchmark (Phase 1; Phase 2-3
+approved: full-duplex pivot benchmark on the upgraded backbone).
 A frozen small language model consumes one learned continuous embedding per
 simulated 10 Hz sensory tick (no chat prompts in the streaming arm), with a
 bounded sink+rolling KV cache, and a learned head emits idle/act/alert per
@@ -10,14 +11,27 @@ synthetic generator whose composite labels are correct by construction.
 
 ## Scope
 
-- **Phase 1 only.** Do not add Phase 2+ features (new backbones, latent-burst
-  mechanisms, real sensor feeds) without an approved spec.
-- Backbone: `Qwen/Qwen3-0.6B` frozen (public, ungated, Apache-2.0).
-  `LiquidAI/LFM2-1.2B` is a documented fallback **only** if Qwen access
-  fails; record the choice and the failure in `reports/metrics.json`.
-- Trainable in the streaming arm: sensory projector, tick embedding, head.
-  Rank-8 LoRA only when the head-only arm underfits under the
-  pre-registered rule in `benchmark.py` (validation macro-F1 < 0.85).
+- **Phases 1-3.** Phase 2 upgrades the backbone and adds the full-duplex
+  mid-sentence pivot benchmark, the fair supervised (logit-choice) polling
+  baseline, and the brain monitor (SAE check + linear probes); Phase 3 is the
+  replay export + `reports/phase2-3-fullduplex.md`. **Stop after Phase 3; no
+  Phase 4 without a new approved spec.**
+- Phase 1 backbone: `Qwen/Qwen3-0.6B` frozen (public, ungated, Apache-2.0).
+  `LiquidAI/LFM2-1.2B` was a documented fallback **only** if Qwen access
+  failed (it did not).
+- Phase 2 backbone (actual id, verified via the HF API): `Qwen/Qwen3.5-2B-Base`
+  frozen (public, ungated, Apache-2.0). The brief id `Qwen/Qwen3.5-2B` is the
+  instruct multimodal release (same text config); `-Base` is its base model
+  and the SAE's base model, so `-Base` is used and the substitution is
+  documented in `reports/metrics-phase2.json`. Qwen3.5 is hybrid: 18/24
+  linear-attention layers (fixed-size recurrent state) + 6/24 full-attention
+  layers (rolling KV cap applies) -- report bounded state in exactly those
+  terms.
+- Trainable in the streaming arm: sensory projector, tick embedding, head
+  (jointly with the pivot LM-steering loss in Phase 2). Rank-8 LoRA only when
+  the head-only arm underfits under the pre-registered rule (restored
+  validation macro-F1 < 0.85 on the Phase 1 task; pivot val accuracy alone
+  never fires LoRA).
 
 ## Non-negotiables
 
@@ -26,11 +40,14 @@ synthetic generator whose composite labels are correct by construction.
    generator change must keep the invariant tests green (act only at a B
    tick with a prior A within the window; alert only after 3 consecutive
    high-energy ticks; singletons/pulses/decoys/blips are idle).
-2. **Split seeds stay disjoint:** train `[0, N)`, val `[100000, ...)`,
-   test `[200000, ...)`. Never evaluate on training seeds; never tune on
+2. **Split seeds stay disjoint:** Phase 1 train `[0, N)`, val `[100000, ...)`,
+   test `[200000, ...)`; pivot train `[300000, ...)`, val `[400000, ...)`,
+   test `[500000, ...)`. Never evaluate on training seeds; never tune on
    test episodes.
 3. **No turn-based chat prompts in the streaming arm.** One tick = one
-   sequence position = one forward pass at inference.
+   sequence position = one forward pass at inference. In pivot episodes,
+   generation ticks use real token embeddings in the same step stream as
+   world/projector ticks (full duplex); that is streaming, not chat.
 4. **Bounded state is part of the claim.** Streaming inference must use
    the sink+rolling KV trim (`model.trim_cache`) with an explicit token
    cap; report the cap with every streaming number.
@@ -54,19 +71,30 @@ python -m continuous_slm.benchmark --tiny-smoke \
     --train-episodes 32 --val-episodes 8 --test-episodes 8 \
     --epochs 2 --skip-baseline --out /tmp/smoke-metrics.json
 
-# Real run (Colab L4): see scripts/colab_bootstrap.py
+# Phase 1 real run (Colab L4): see scripts/colab_bootstrap.py
 python -m continuous_slm.benchmark --device cuda \
     --train-episodes 512 --val-episodes 64 --test-episodes 128 \
     --epochs 15 --baseline-episodes 24 --out reports/metrics.json
+
+# Phase 2-3 real run (Colab L4): see scripts/colab_bootstrap2.py
+python -m continuous_slm.benchmark2 --device cuda \
+    --model-id Qwen/Qwen3.5-2B-Base --epochs 10 \
+    --out reports/metrics-phase2.json --replay-out reports/replay-phase2.json
 ```
 
 ## Layout
 
-- `src/continuous_slm/generator.py` — deterministic episodes + labelling rule.
+- `src/continuous_slm/generator.py` — deterministic Phase 1 episodes + labelling rule.
+- `src/continuous_slm/pivot.py` — Phase 2 pivot episodes (world stream while generating) + pivot metrics.
 - `src/continuous_slm/model.py` — projector, tick embedding, head, bounded KV.
-- `src/continuous_slm/train.py` — projector/head (+LoRA) training loop.
-- `src/continuous_slm/baseline.py` — turn-based polling baseline (text prompt).
+- `src/continuous_slm/train.py` — Phase 1 projector/head (+LoRA) training loop.
+- `src/continuous_slm/phase2.py` — joint Phase1-head + pivot-LM training; streaming pivot eval.
+- `src/continuous_slm/baseline.py` — Phase 1 turn-based polling baseline (free generation).
+- `src/continuous_slm/supervised.py` — Phase 2 supervised logit-choice polling (both tasks).
+- `src/continuous_slm/monitor.py` — SAE compatibility/hook analysis + linear probes.
 - `src/continuous_slm/metrics.py` — fixed per-tick/per-event/latency metrics.
-- `src/continuous_slm/benchmark.py` — head-to-head runner, writes metrics.json.
-- `scripts/colab_bootstrap.py` — executed inside the Colab VM via `colab exec`.
-- `reports/` — Phase 1 report (`phase1-rubato-stream.md`) + `metrics.json`.
+- `src/continuous_slm/benchmark.py` — Phase 1 runner, writes metrics.json.
+- `src/continuous_slm/benchmark2.py` — Phase 2-3 runner, writes metrics-phase2.json + replay.
+- `scripts/colab_bootstrap.py` — Phase 1 exec entrypoint inside the Colab VM.
+- `scripts/colab_bootstrap2.py` — Phase 2-3 exec entrypoint inside the Colab VM.
+- `reports/` — Phase 1 report + metrics; Phase 2-3 report + metrics + replay JSON.
