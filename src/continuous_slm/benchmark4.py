@@ -276,7 +276,7 @@ def run(args) -> dict:
     probe_records_by_seed = {r["seed"]: _clean_record(r) for r in streaming_records}
     probe_train_eps = [e for c in train_eps.values() for e in c[:args.probe_train_per_cat]]
     probe_val_eps = [e for c in val_eps.values() for e in c[:args.probe_val_per_cat]]
-    probe_test_eps = [e for c in test_eps.values() if c != "long_horizon"
+    probe_test_eps = [e for cname, c in test_eps.items() if cname != "long_horizon"
                       for e in c[:args.probe_test_per_cat]]
     probe_train = collect_tf_hidden(stream_model, probe_train_eps, tokenizer, ids, device)
     probe_val = collect_tf_hidden(stream_model, probe_val_eps, tokenizer, ids, device)
