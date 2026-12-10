@@ -1,7 +1,8 @@
 # Continuous-SLM — Project Rules
 
-Bounded-state decoupled-clocks continuous-stream benchmark (Phase 1; Phase 2-3
-approved: full-duplex pivot benchmark on the upgraded backbone).
+Bounded-state decoupled-clocks continuous-stream benchmark (Phase 1; Phase 2-3:
+full-duplex pivot benchmark on the upgraded backbone; Phase 4 approved spec:
+true open-ended full-duplex English brain).
 A frozen small language model consumes one learned continuous embedding per
 simulated 10 Hz sensory tick (no chat prompts in the streaming arm), with a
 bounded sink+rolling KV cache, and a learned head emits idle/act/alert per
@@ -11,11 +12,24 @@ synthetic generator whose composite labels are correct by construction.
 
 ## Scope
 
-- **Phases 1-3.** Phase 2 upgrades the backbone and adds the full-duplex
+- **Phases 1-4.** Phase 2 upgrades the backbone and adds the full-duplex
   mid-sentence pivot benchmark, the fair supervised (logit-choice) polling
   baseline, and the brain monitor (SAE check + linear probes); Phase 3 is the
-  replay export + `reports/phase2-3-fullduplex.md`. **Stop after Phase 3; no
-  Phase 4 without a new approved spec.**
+  replay export + `reports/phase2-3-fullduplex.md`. **Phase 4** (new approved
+  spec): true open-ended full-duplex English — async natural-language
+  events/barge-ins interleaved token-by-token with free generation (or
+  silent ` idle` ticks), 5-category benchmark (fact update, barge-in,
+  silent monitor, distractor immunity, long horizon), turn-based + polling
+  baselines, brain-monitor probes; results in
+  `reports/phase4-openended-fullduplex.md` + `metrics-phase4-openended.json`.
+  **Stop after Phase 4; no Phase 5 without a new approved spec.**
+- Phase 4 backbone: `Qwen/Qwen3.5-2B` instruct (public, ungated,
+  Apache-2.0; verified live on HF), rank-16 LoRA always-on per the Phase 4
+  spec (Q/K/V/O + MLP) plus the Dual-Channel Stream Adapter (learned
+  event/gen embedding offsets; KV cap 256 on full-attention layers + O(1)
+  recurrent state on linear layers). Phase 4 splits are entity/phrasing
+  disjoint by construction (seeds train `[700000,...)`, val `[800000,...)`,
+  test `[900000,...)`; see `openended.split_disjointness_report`).
 - Phase 1 backbone: `Qwen/Qwen3-0.6B` frozen (public, ungated, Apache-2.0).
   `LiquidAI/LFM2-1.2B` was a documented fallback **only** if Qwen access
   failed (it did not).
@@ -42,12 +56,19 @@ synthetic generator whose composite labels are correct by construction.
    high-energy ticks; singletons/pulses/decoys/blips are idle).
 2. **Split seeds stay disjoint:** Phase 1 train `[0, N)`, val `[100000, ...)`,
    test `[200000, ...)`; pivot train `[300000, ...)`, val `[400000, ...)`,
-   test `[500000, ...)`. Never evaluate on training seeds; never tune on
-   test episodes.
-3. **No turn-based chat prompts in the streaming arm.** One tick = one
+   test `[500000, ...)`; Phase 4 (per category) train `[700000, ...)`,
+   val `[800000, ...)`, test `[900000, ...)` with entity/phrasing pools
+   disjoint across splits (proof: `openended.split_disjointness_report`).
+   Never evaluate on training seeds; never tune on test episodes.
+3. **No turn-based chat prompts in the streaming arm (Phases 1-3).** One tick = one
    sequence position = one forward pass at inference. In pivot episodes,
    generation ticks use real token embeddings in the same step stream as
    world/projector ticks (full duplex); that is streaming, not chat.
+   Phase 4 keeps the same one-position-per-tick stream: EVENT positions
+   (real tokens of an incoming natural-language event) and GEN positions
+   (the model's own emissions, or the single ` idle` token when silent)
+   share one cache stream; the Phase-1 projector/head are unused in
+   Phase 4 (trainable = rank-16 LoRA + adapter channel vectors).
 4. **Bounded state is part of the claim.** Streaming inference must use
    the sink+rolling KV trim (`model.trim_cache`) with an explicit token
    cap; report the cap with every streaming number.
@@ -80,6 +101,12 @@ python -m continuous_slm.benchmark --device cuda \
 python -m continuous_slm.benchmark2 --device cuda \
     --model-id Qwen/Qwen3.5-2B-Base --epochs 10 \
     --out reports/metrics-phase2.json --replay-out reports/replay-phase2.json
+
+# Phase 4 real run (Colab L4): see scripts/colab_bootstrap4.py (env-counted)
+python -m continuous_slm.benchmark4 --device cuda \
+    --model-id Qwen/Qwen3.5-2B --epochs 3 \
+    --out reports/metrics-phase4-openended.json \
+    --replay-out reports/replay-phase4-openended.json
 ```
 
 ## Layout
@@ -95,6 +122,10 @@ python -m continuous_slm.benchmark2 --device cuda \
 - `src/continuous_slm/metrics.py` — fixed per-tick/per-event/latency metrics.
 - `src/continuous_slm/benchmark.py` — Phase 1 runner, writes metrics.json.
 - `src/continuous_slm/benchmark2.py` — Phase 2-3 runner, writes metrics-phase2.json + replay.
+- `src/continuous_slm/openended.py` — Phase 4 generator (5 categories, disjoint pools) + rubric (torch-free).
+- `src/continuous_slm/phase4.py` — Phase 4 adapter, training, streaming/turn-based/polling schedulers, probes.
+- `src/continuous_slm/benchmark4.py` — Phase 4 runner, writes metrics-phase4-openended.json + replay.
 - `scripts/colab_bootstrap.py` — Phase 1 exec entrypoint inside the Colab VM.
 - `scripts/colab_bootstrap2.py` — Phase 2-3 exec entrypoint inside the Colab VM.
-- `reports/` — Phase 1 report + metrics; Phase 2-3 report + metrics + replay JSON.
+- `scripts/colab_bootstrap4.py` — Phase 4 exec entrypoint inside the Colab VM (env-counted smoke/full).
+- `reports/` — Phase 1 report + metrics; Phase 2-3 report + metrics + replay JSON; Phase 4 report + metrics + replay JSON.
