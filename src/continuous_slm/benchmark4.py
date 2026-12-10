@@ -190,7 +190,7 @@ def run(args) -> dict:
         rec = stream_eval_openended(stream_model, ep, tokenizer, ids, device,
                                      mode="streaming", want_hidden=True, measure=is_long)
         streaming_records.append(rec)
-        streaming_by_seed[ep.seed] = rec
+        streaming_by_seed[(ep.seed, ep.category)] = rec
         if len(streaming_records) % 20 == 0:
             print(f"  streaming {len(streaming_records)}/{len(test_all)} ({time.perf_counter()-t0:.0f}s) seed={ep.seed}", flush=True)
     streaming_s = time.perf_counter() - t0
@@ -198,7 +198,7 @@ def run(args) -> dict:
     print(f"streaming done {streaming_s:.1f}s: {json.dumps(stream_scores_by_cat)[:600]}", flush=True)
 
     # scheduled arrival ticks (streaming schedule) for baseline latency math
-    sched_arrival = {r["seed"]: r["arrival_tick"] for r in streaming_records}
+    sched_arrival = {(r["seed"], r["category"]): r["arrival_tick"] for r in streaming_records}
 
     # ---- turn-based baseline (subset) ---------------------------------------
     turn_records = []
@@ -211,7 +211,7 @@ def run(args) -> dict:
             rec = stream_eval_openended(stream_model, ep, tokenizer, ids, device,
                                         mode="turnbased", want_hidden=False, measure=False)
             # latency vs the scheduled (streaming) arrival tick
-            sched = sched_arrival.get(ep.seed)
+            sched = sched_arrival.get((ep.seed, ep.category))
             first_post = rec.get("first_post_event_emission_tick")
             rec["latency_vs_scheduled_arrival_ticks"] = (
                 int(first_post - sched) if (sched is not None and first_post is not None) else None)
@@ -236,7 +236,7 @@ def run(args) -> dict:
     # ---- long-horizon analysis + uncapped ablation ----------------------------
     long_analysis = {}
     for ep in test_eps["long_horizon"]:
-        rec = streaming_by_seed[ep.seed]
+        rec = streaming_by_seed[(ep.seed, ep.category)]
         ms = rec.get("per_tick_ms") or []
         vram = rec.get("vram_mb_series") or []
         def _seg_stats(series, k=100):
@@ -273,7 +273,7 @@ def run(args) -> dict:
 
     # ---- probes ---------------------------------------------------------------
     print("brain monitor probes ...", flush=True)
-    probe_records_by_seed = {r["seed"]: _clean_record(r) for r in streaming_records}
+    probe_records_by_seed = {(r["seed"], r["category"]): _clean_record(r) for r in streaming_records}
     probe_train_eps = [e for c in train_eps.values() for e in c[:args.probe_train_per_cat]]
     probe_val_eps = [e for c in val_eps.values() for e in c[:args.probe_val_per_cat]]
     probe_test_eps = [e for cname, c in test_eps.items() if cname != "long_horizon"
@@ -401,8 +401,8 @@ def run(args) -> dict:
 
 
 def _build_replay(streaming_records, test_all, per_cat: int) -> dict:
-    by_seed = {r["seed"]: r for r in streaming_records}
-    ep_by_seed = {e.seed: e for e in test_all}
+    by_seed = {(r["seed"], r["category"]): r for r in streaming_records}
+    ep_by_seed = {(e.seed, e.category): e for e in test_all}
     chosen = []
     counts: dict[str, int] = {}
     for ep in test_all:
@@ -412,7 +412,7 @@ def _build_replay(streaming_records, test_all, per_cat: int) -> dict:
             counts[c] = counts.get(c, 0) + 1
     rows = []
     for ep in chosen:
-        rec = by_seed.get(ep.seed)
+        rec = by_seed.get((ep.seed, ep.category))
         if rec is None:
             continue
         hidden = rec.get("_hidden")

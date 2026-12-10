@@ -882,7 +882,7 @@ def train_and_evaluate_probes4(train_bundles, val_bundles, test_bundles, device=
                 if cross is not None:
                     cross_rate += 1
                     lat_from_start.append(int(cross - b["mid_start"]))
-                    rec = (streaming_records_by_seed or {}).get(ep.seed)
+                    rec = (streaming_records_by_seed or {}).get((ep.seed, ep.category)) or (streaming_records_by_seed or {}).get(ep.seed)
                     emit_tick = None
                     if rec is not None and rec.get("first_post_event_emission_tick") is not None:
                         emit_tick = rec["first_post_event_emission_tick"]
