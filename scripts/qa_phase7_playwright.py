@@ -197,7 +197,7 @@ def phase_core(qa: QA, page) -> None:
     if log_line:
         qa.wait(page, "(Array.from(document.querySelectorAll"
                       "('#streamBody .intr .txt')).map(e => e.textContent)"
-                      ".join(' ')).includes('worker-3')", 120000)
+                      ".join(' ')).includes('status=200')", 120000)
     log_text = page.evaluate(
         "Array.from(document.querySelectorAll('#streamBody .intr .txt'))"
         ".map(e => e.textContent).join(' ')")
