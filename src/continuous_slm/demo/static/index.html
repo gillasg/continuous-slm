@@ -103,6 +103,12 @@
     letter-spacing:.05em;color:#a9e9c9;
   }
   .note{margin:14px 0;font:11.5px/1.5 var(--mono);color:var(--faint)}
+  .boot{margin:6px 0 14px;font:11.5px/1.5 var(--mono);color:var(--dim);letter-spacing:.05em}
+  .boot .dot{
+    display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--resume);
+    box-shadow:0 0 7px rgba(90,209,154,.8);margin-right:8px;vertical-align:1px;
+    animation:pulse 1.5s infinite;
+  }
 
   /* ---------- probe meter (bottom of the stream box) ---------- */
   .probe{padding:9px 15px 11px;border-top:1px solid var(--line)}
@@ -183,7 +189,7 @@
     playing:false, running:false, done:false,
     frames:[], markers:{eventStart:null, eventEnd:null, probeCross:null, firstPost:null},
     probeSeries:[], openEvent:null, knownText:null, caret:null, promptEl:null,
-    idleDots:0, silentTicks:0, silentSent:false, restartTimer:null,
+    idleDots:0, silentTicks:0, silentSent:false, restartTimer:null, bootEl:null,
   };
   window.__demo = state;
 
@@ -346,8 +352,25 @@
     state.silentTicks = 0;
     state.silentSent = false;
     state.caret = null;
+    state.bootEl = null;
     ensureCaret();
+    showBoot();
     setProbe(0);
+  }
+  function showBoot() {
+    hideBoot();
+    const el = document.createElement("div");
+    el.className = "boot";
+    const dot = document.createElement("span");
+    dot.className = "dot";
+    el.appendChild(dot);
+    el.appendChild(document.createTextNode("starting live stream…"));
+    insertNode(el);
+    state.bootEl = el;
+  }
+  function hideBoot() {
+    if (state.bootEl && state.bootEl.isConnected) state.bootEl.remove();
+    state.bootEl = null;
   }
   function scrollStream() {
     const sc = $("streamScroll");
@@ -448,6 +471,7 @@
     // ignore a stray frame from the previously loaded session
     if (f.scenario && state.expectScenario && state.mode === "live"
         && f.scenario !== state.expectScenario) return;
+    hideBoot();
     state.frames.push(f);
 
     if (f.channel === "event") {

@@ -148,6 +148,8 @@ def phase_core(qa: QA, page) -> None:
               "document.getElementById('streamBody').innerText.trim().length > 0")
     qa.check("stream emits tokens", streamed,
              f"{page.evaluate('window.__demo.frames.length')} frames")
+    qa.wait(page, "(document.querySelector('#streamBody .prompt') "
+                  "?.textContent || '').length > 25", 60000)
     qa.shot(page, "02-stream-tokens.png")
 
     # ---- typed interruption -> inline pivot marker ----------------------
@@ -166,6 +168,9 @@ def phase_core(qa: QA, page) -> None:
         ".map(e => e.textContent).join(' | ')")
     qa.check("interruption text is shown in the stream",
              "38 degrees" in intr_text, intr_text[:120])
+    # let a couple of post-pivot tokens land so the shot shows the reaction
+    qa.wait(page, "window.__demo.frames.filter(f => f.role === 'gen_b' "
+                  "&& f.out).length >= 2", 120000)
     qa.shot(page, "03-injected-pivot.png")
 
     # ---- probe meter moves ----------------------------------------------
@@ -190,10 +195,14 @@ def phase_core(qa: QA, page) -> None:
         page, "window.__demo.frames.some(f => f.in_role === 'log_normal')")
     qa.check("log monitor streams a log line", log_line)
     if log_line:
-        qa.wait(page, "document.getElementById('streamBody').innerText"
-                      ".includes('checkout-service')", 120000)
+        qa.wait(page, "(Array.from(document.querySelectorAll"
+                      "('#streamBody .intr .txt')).map(e => e.textContent)"
+                      ".join(' ')).includes('worker-3')", 120000)
+    log_text = page.evaluate(
+        "Array.from(document.querySelectorAll('#streamBody .intr .txt'))"
+        ".map(e => e.textContent).join(' ')")
     qa.check("log line text is visible in the stream",
-             "checkout-service" in page.inner_text("#streamBody"))
+             "worker-3" in log_text and "status=200" in log_text, log_text[:140])
     qa.shot(page, "05-logs-preset.png")
 
     # ---- Silent Monitor preset starts a run ------------------------------
