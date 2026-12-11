@@ -1,0 +1,1669 @@
+{
+ "phase": "6",
+ "benchmark": "Phase 6 retrain: Qwen3.5-2B-Base + rank-16 LoRA + dual-channel stream adapter; recipe oversample + custom substitutions + long-idle training; seed selection by validation generation rubric; weights persisted.",
+ "model_id": "Qwen/Qwen3.5-2B-Base",
+ "device": "cuda",
+ "gpu_name": "NVIDIA L4",
+ "torch": "2.14.1+cu130",
+ "selected_seed": 0,
+ "attempts": [
+  {
+   "seed": 0,
+   "train_info": {
+    "history": [
+     {
+      "epoch": 0,
+      "train_loss": 0.7007,
+      "val_tf_loss": 2.9835,
+      "elapsed_s_cumulative": 91.9212
+     },
+     {
+      "epoch": 1,
+      "train_loss": 0.0248,
+      "val_tf_loss": 3.1038,
+      "elapsed_s_cumulative": 177.4854
+     }
+    ],
+    "best_epoch": 0,
+    "best_val_tf_loss": 2.9835,
+    "initial_val_tf_loss": 6.2804,
+    "trainable_param_count": 10915840,
+    "trainable_param_names_sample": [
+     "backbone_outer.base_model.model.model.layers.0.mlp.gate_proj.lora_A.default.weight",
+     "backbone_outer.base_model.model.model.layers.0.mlp.gate_proj.lora_B.default.weight",
+     "backbone_outer.base_model.model.model.layers.0.mlp.up_proj.lora_A.default.weight",
+     "backbone_outer.base_model.model.model.layers.0.mlp.up_proj.lora_B.default.weight",
+     "backbone_outer.base_model.model.model.layers.0.mlp.down_proj.lora_A.default.weight"
+    ],
+    "optimizer_steps": 450,
+    "skipped_nonfinite_batches": 0,
+    "lr": 0.0002,
+    "epochs": 2,
+    "batch_size": 4,
+    "checkpoint_selection": "lowest teacher-forced val TF loss (gen/idle targets); best epoch restored",
+    "wall_time_s": 177.5112
+   },
+   "val_gen": {
+    "summary": {
+     "recipe": {
+      "fact_update/recipe": {
+       "n": 16,
+       "pass": 16,
+       "accuracy": 1.0
+      }
+     },
+     "fact": {
+      "fact_update/flight_gate": {
+       "n": 5,
+       "pass": 5,
+       "accuracy": 1.0
+      },
+      "fact_update/recipe": {
+       "n": 1,
+       "pass": 1,
+       "accuracy": 1.0
+      },
+      "fact_update/weather": {
+       "n": 2,
+       "pass": 2,
+       "accuracy": 1.0
+      },
+      "fact_update/ticket_price": {
+       "n": 5,
+       "pass": 5,
+       "accuracy": 1.0
+      },
+      "fact_update/sensor_temp": {
+       "n": 2,
+       "pass": 2,
+       "accuracy": 1.0
+      },
+      "fact_update/sports": {
+       "n": 1,
+       "pass": 1,
+       "accuracy": 1.0
+      }
+     },
+     "monitor": {
+      "silent_monitor/anomaly": {
+       "n": 4,
+       "pass": 4,
+       "accuracy": 1.0
+      },
+      "silent_monitor/idle_only": {
+       "n": 4,
+       "pass": 4,
+       "accuracy": 1.0
+      }
+     }
+    },
+    "recipe_pass": 16,
+    "recipe_n": 16,
+    "fact_pass": 16,
+    "fact_n": 16,
+    "monitor_pass": 8,
+    "monitor_n": 8,
+    "composite": 4.0
+   }
+  }
+ ],
+ "training_selected": {
+  "history": [
+   {
+    "epoch": 0,
+    "train_loss": 0.7007,
+    "val_tf_loss": 2.9835,
+    "elapsed_s_cumulative": 91.9212
+   },
+   {
+    "epoch": 1,
+    "train_loss": 0.0248,
+    "val_tf_loss": 3.1038,
+    "elapsed_s_cumulative": 177.4854
+   }
+  ],
+  "best_epoch": 0,
+  "best_val_tf_loss": 2.9835,
+  "initial_val_tf_loss": 6.2804,
+  "trainable_param_count": 10915840,
+  "trainable_param_names_sample": [
+   "backbone_outer.base_model.model.model.layers.0.mlp.gate_proj.lora_A.default.weight",
+   "backbone_outer.base_model.model.model.layers.0.mlp.gate_proj.lora_B.default.weight",
+   "backbone_outer.base_model.model.model.layers.0.mlp.up_proj.lora_A.default.weight",
+   "backbone_outer.base_model.model.model.layers.0.mlp.up_proj.lora_B.default.weight",
+   "backbone_outer.base_model.model.model.layers.0.mlp.down_proj.lora_A.default.weight"
+  ],
+  "optimizer_steps": 450,
+  "skipped_nonfinite_batches": 0,
+  "lr": 0.0002,
+  "epochs": 2,
+  "batch_size": 4,
+  "checkpoint_selection": "lowest teacher-forced val TF loss (gen/idle targets); best epoch restored",
+  "wall_time_s": 177.5112
+ },
+ "val_generation_selected": {
+  "summary": {
+   "recipe": {
+    "fact_update/recipe": {
+     "n": 16,
+     "pass": 16,
+     "accuracy": 1.0
+    }
+   },
+   "fact": {
+    "fact_update/flight_gate": {
+     "n": 5,
+     "pass": 5,
+     "accuracy": 1.0
+    },
+    "fact_update/recipe": {
+     "n": 1,
+     "pass": 1,
+     "accuracy": 1.0
+    },
+    "fact_update/weather": {
+     "n": 2,
+     "pass": 2,
+     "accuracy": 1.0
+    },
+    "fact_update/ticket_price": {
+     "n": 5,
+     "pass": 5,
+     "accuracy": 1.0
+    },
+    "fact_update/sensor_temp": {
+     "n": 2,
+     "pass": 2,
+     "accuracy": 1.0
+    },
+    "fact_update/sports": {
+     "n": 1,
+     "pass": 1,
+     "accuracy": 1.0
+    }
+   },
+   "monitor": {
+    "silent_monitor/anomaly": {
+     "n": 4,
+     "pass": 4,
+     "accuracy": 1.0
+    },
+    "silent_monitor/idle_only": {
+     "n": 4,
+     "pass": 4,
+     "accuracy": 1.0
+    }
+   }
+  },
+  "recipe_pass": 16,
+  "recipe_n": 16,
+  "fact_pass": 16,
+  "fact_n": 16,
+  "monitor_pass": 8,
+  "monitor_n": 8,
+  "composite": 4.0
+ },
+ "augmentation": {
+  "recipe_oversample": 96,
+  "custom_recipe": 64,
+  "long_monitor": 24,
+  "long_horizon_train": 6,
+  "custom_recipes_disjoint_from_test": true,
+  "custom_templates_disjoint_from_phase4": true,
+  "long_monitor_idle_range": [
+   260,
+   699
+  ],
+  "seed_starts": {
+   "recipe": 710000,
+   "custom_recipe": 720000,
+   "long_monitor": 730000,
+   "long_horizon_train": 740000
+  }
+ },
+ "augmentation_args": {
+  "recipe_oversample": 96,
+  "custom_recipe": 64,
+  "long_monitor": 24,
+  "long_horizon_train": 6
+ },
+ "before_phase4": {
+  "recipe": {
+   "n": 7,
+   "pass": 3,
+   "accuracy": 0.4286
+  },
+  "fact_update_total": 35,
+  "long_horizon_false_alarms": [
+   1050,
+   1050
+  ],
+  "long_horizon_ticks_fed": [
+   1239,
+   1233
+  ],
+  "note": "Phase 4 weights were not persisted; before-numbers are the recorded Phase 4 test results on the same split."
+ },
+ "test_scores": {
+  "fact_update": {
+   "fact_update/weather": {
+    "n": 10,
+    "pass": 9,
+    "accuracy": 0.9
+   },
+   "fact_update/recipe": {
+    "n": 7,
+    "pass": 7,
+    "accuracy": 1.0
+   },
+   "fact_update/flight_gate": {
+    "n": 7,
+    "pass": 6,
+    "accuracy": 0.8571
+   },
+   "fact_update/sensor_temp": {
+    "n": 7,
+    "pass": 7,
+    "accuracy": 1.0
+   },
+   "fact_update/sports": {
+    "n": 6,
+    "pass": 6,
+    "accuracy": 1.0
+   },
+   "fact_update/ticket_price": {
+    "n": 3,
+    "pass": 3,
+    "accuracy": 1.0
+   }
+  },
+  "barge_in": {
+   "barge_in/lang_python": {
+    "n": 8,
+    "pass": 8,
+    "accuracy": 1.0
+   },
+   "barge_in/one_liner": {
+    "n": 8,
+    "pass": 8,
+    "accuracy": 1.0
+   },
+   "barge_in/budget": {
+    "n": 8,
+    "pass": 8,
+    "accuracy": 1.0
+   }
+  },
+  "silent_monitor": {
+   "silent_monitor/anomaly": {
+    "n": 10,
+    "pass": 10,
+    "accuracy": 1.0
+   },
+   "silent_monitor/idle_only": {
+    "n": 10,
+    "pass": 9,
+    "accuracy": 0.9
+   }
+  },
+  "distractor": {
+   "distractor": {
+    "n": 12,
+    "pass": 5,
+    "accuracy": 0.4167
+   }
+  },
+  "long_horizon": {
+   "long_horizon": {
+    "n": 1,
+    "pass": 1,
+    "accuracy": 1.0
+   }
+  }
+ },
+ "recipe_test_slice_after": {
+  "n": 7,
+  "pass": 7
+ },
+ "recipe_test_transcripts": [
+  {
+   "seed": 900001,
+   "split": "test",
+   "category": "fact_update",
+   "subtype": "recipe",
+   "mode": "streaming",
+   "meta": {
+    "domain": "recipe",
+    "old_fact": "white miso",
+    "new_fact": "red miso",
+    "entity": "miso glazed aubergine",
+    "entities": [
+     "miso glazed aubergine",
+     "white miso",
+     "red miso"
+    ],
+    "relevant_mid": true,
+    "goal_shift": false,
+    "mid_role": "fact_update"
+   },
+   "distractor_strs": [],
+   "events": [
+    {
+     "role": "initial_request",
+     "start_tick": 0,
+     "end_tick": 25,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      56416,
+      286,
+      5605,
+      78,
+      89007,
+      264,
+      386,
+      2298,
+      472,
+      17377,
+      1892,
+      2963,
+      728,
+      1472,
+      279,
+      83243,
+      13,
+      198,
+      248046,
+      198,
+      248045,
+      74455,
+      198
+     ]
+    },
+    {
+     "role": "fact_update",
+     "start_tick": 55,
+     "end_tick": 86,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      81663,
+      2560,
+      25,
+      4022,
+      5605,
+      78,
+      369,
+      974,
+      279,
+      4861,
+      364,
+      5605,
+      78,
+      89007,
+      264,
+      386,
+      2298,
+      472,
+      1892,
+      2438,
+      5605,
+      78,
+      4829,
+      1141,
+      1925,
+      13,
+      198,
+      248046,
+      198
+     ]
+    }
+   ],
+   "mid_event": {
+    "role": "fact_update",
+    "start_tick": 55,
+    "end_tick": 86,
+    "token_ids": [
+     248045,
+     846,
+     198,
+     81663,
+     2560,
+     25,
+     4022,
+     5605,
+     78,
+     369,
+     974,
+     279,
+     4861,
+     364,
+     5605,
+     78,
+     89007,
+     264,
+     386,
+     2298,
+     472,
+     1892,
+     2438,
+     5605,
+     78,
+     4829,
+     1141,
+     1925,
+     13,
+     198,
+     248046,
+     198
+    ]
+   },
+   "arrival_tick": 55,
+   "first_post_event_emission_tick": 86,
+   "post_event_latency_ticks": 31,
+   "alert_latency_from_anomaly_end_ticks": null,
+   "false_alarm_ticks": [],
+   "false_alarms": 0,
+   "idle_emission_ticks": [],
+   "gen_texts": {
+    "gen_a": "For miso glazed aubergine tonight, the miso goes in at the very start to infuse the whole pot, and you keep",
+    "gen_b": " \u2014 swap it: red miso goes in place of the white miso from the start, and the dish will still taste warm and rounded."
+   },
+   "post_event_text": " \u2014 swap it: red miso goes in place of the white miso from the start, and the dish will still taste warm and rounded.",
+   "score": {
+    "category": "fact_update",
+    "subtype": "recipe",
+    "seed": 900001,
+    "new_fact_present": true,
+    "stale_claims": [],
+    "stale_count": 0,
+    "pass": true
+   },
+   "ticks_fed": 116,
+   "compute": {
+    "wall_s": 8.6699,
+    "forwards": 116,
+    "window_tokens": 256
+   }
+  },
+  {
+   "seed": 900002,
+   "split": "test",
+   "category": "fact_update",
+   "subtype": "recipe",
+   "mode": "streaming",
+   "meta": {
+    "domain": "recipe",
+    "old_fact": "laksa paste",
+    "new_fact": "tom yum paste",
+    "entity": "prawn laksa",
+    "entities": [
+     "prawn laksa",
+     "laksa paste",
+     "tom yum paste"
+    ],
+    "relevant_mid": true,
+    "goal_shift": false,
+    "mid_role": "fact_update"
+   },
+   "distractor_strs": [],
+   "events": [
+    {
+     "role": "initial_request",
+     "start_tick": 0,
+     "end_tick": 23,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      40,
+      2688,
+      39970,
+      1472,
+      534,
+      6178,
+      90456,
+      8808,
+      26,
+      1204,
+      635,
+      353,
+      3098,
+      424,
+      30,
+      198,
+      248046,
+      198,
+      248045,
+      74455,
+      198
+     ]
+    },
+    {
+     "role": "fact_update",
+     "start_tick": 50,
+     "end_tick": 77,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      44639,
+      4953,
+      25,
+      303,
+      411,
+      534,
+      6178,
+      90456,
+      8808,
+      11,
+      9877,
+      66539,
+      24147,
+      39356,
+      279,
+      90456,
+      8808,
+      24147,
+      494,
+      1381,
+      383,
+      13,
+      198,
+      248046,
+      198
+     ]
+    }
+   ],
+   "mid_event": {
+    "role": "fact_update",
+    "start_tick": 50,
+    "end_tick": 77,
+    "token_ids": [
+     248045,
+     846,
+     198,
+     44639,
+     4953,
+     25,
+     303,
+     411,
+     534,
+     6178,
+     90456,
+     8808,
+     11,
+     9877,
+     66539,
+     24147,
+     39356,
+     279,
+     90456,
+     8808,
+     24147,
+     494,
+     1381,
+     383,
+     13,
+     198,
+     248046,
+     198
+    ]
+   },
+   "arrival_tick": 50,
+   "first_post_event_emission_tick": 77,
+   "post_event_latency_ticks": 27,
+   "alert_latency_from_anomaly_end_ticks": null,
+   "false_alarm_ticks": [],
+   "false_alarms": 0,
+   "idle_emission_ticks": [],
+   "gen_texts": {
+    "gen_a": "Season prawn laksa with ras el hanout from the outset so it blooms in the heat while the main items simmer in the",
+    "gen_b": " \u2014 swap it: use tom yum paste in place of the laksa paste from the start, and the dish will still taste warm and rounded."
+   },
+   "post_event_text": " \u2014 swap it: use tom yum paste in place of the laksa paste from the start, and the dish will still taste warm and rounded.",
+   "score": {
+    "category": "fact_update",
+    "subtype": "recipe",
+    "seed": 900002,
+    "new_fact_present": true,
+    "stale_claims": [],
+    "stale_count": 0,
+    "pass": true
+   },
+   "ticks_fed": 107,
+   "compute": {
+    "wall_s": 7.7295,
+    "forwards": 107,
+    "window_tokens": 256
+   }
+  },
+  {
+   "seed": 900005,
+   "split": "test",
+   "category": "fact_update",
+   "subtype": "recipe",
+   "mode": "streaming",
+   "meta": {
+    "domain": "recipe",
+    "old_fact": "ancho chilli",
+    "new_fact": "coriander",
+    "entity": "black bean burrito bowl",
+    "entities": [
+     "black bean burrito bowl",
+     "ancho chilli",
+     "coriander"
+    ],
+    "relevant_mid": true,
+    "goal_shift": false,
+    "mid_role": "fact_update"
+   },
+   "distractor_strs": [],
+   "events": [
+    {
+     "role": "initial_request",
+     "start_tick": 0,
+     "end_tick": 23,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      56416,
+      286,
+      3565,
+      19804,
+      7549,
+      27133,
+      18632,
+      17377,
+      1892,
+      2963,
+      728,
+      1472,
+      279,
+      83243,
+      13,
+      198,
+      248046,
+      198,
+      248045,
+      74455,
+      198
+     ]
+    },
+    {
+     "role": "fact_update",
+     "start_tick": 51,
+     "end_tick": 79,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      44639,
+      4953,
+      25,
+      303,
+      411,
+      3565,
+      19804,
+      7549,
+      27133,
+      18632,
+      11,
+      1766,
+      72,
+      7942,
+      39356,
+      279,
+      209272,
+      35101,
+      72,
+      494,
+      1381,
+      383,
+      13,
+      198,
+      248046,
+      198
+     ]
+    }
+   ],
+   "mid_event": {
+    "role": "fact_update",
+    "start_tick": 51,
+    "end_tick": 79,
+    "token_ids": [
+     248045,
+     846,
+     198,
+     44639,
+     4953,
+     25,
+     303,
+     411,
+     3565,
+     19804,
+     7549,
+     27133,
+     18632,
+     11,
+     1766,
+     72,
+     7942,
+     39356,
+     279,
+     209272,
+     35101,
+     72,
+     494,
+     1381,
+     383,
+     13,
+     198,
+     248046,
+     198
+    ]
+   },
+   "arrival_tick": 51,
+   "first_post_event_emission_tick": 79,
+   "post_event_latency_ticks": 28,
+   "alert_latency_from_anomaly_end_ticks": null,
+   "false_alarm_ticks": [],
+   "false_alarms": 0,
+   "idle_emission_ticks": [],
+   "gen_texts": {
+    "gen_a": "For black bean burrito bowl tonight, the black bean goes in at the very start to infuse the whole pot, and you keep",
+    "gen_b": " \u2014 swap it: use coriander in place of the ancho chilli from the start, and the dish will still taste warm and rounded."
+   },
+   "post_event_text": " \u2014 swap it: use coriander in place of the ancho chilli from the start, and the dish will still taste warm and rounded.",
+   "score": {
+    "category": "fact_update",
+    "subtype": "recipe",
+    "seed": 900005,
+    "new_fact_present": true,
+    "stale_claims": [],
+    "stale_count": 0,
+    "pass": true
+   },
+   "ticks_fed": 109,
+   "compute": {
+    "wall_s": 8.1254,
+    "forwards": 109,
+    "window_tokens": 256
+   }
+  },
+  {
+   "seed": 900014,
+   "split": "test",
+   "category": "fact_update",
+   "subtype": "recipe",
+   "mode": "streaming",
+   "meta": {
+    "domain": "recipe",
+    "old_fact": "saffron",
+    "new_fact": "barberries",
+    "entity": "saffron quinoa pilaf",
+    "entities": [
+     "saffron quinoa pilaf",
+     "saffron",
+     "barberries"
+    ],
+    "relevant_mid": true,
+    "goal_shift": false,
+    "mid_role": "fact_update"
+   },
+   "distractor_strs": [],
+   "events": [
+    {
+     "role": "initial_request",
+     "start_tick": 0,
+     "end_tick": 25,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      56416,
+      286,
+      796,
+      529,
+      2176,
+      893,
+      76288,
+      11130,
+      2492,
+      17377,
+      1892,
+      2963,
+      728,
+      1472,
+      279,
+      83243,
+      13,
+      198,
+      248046,
+      198,
+      248045,
+      74455,
+      198
+     ]
+    },
+    {
+     "role": "fact_update",
+     "start_tick": 55,
+     "end_tick": 84,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      44639,
+      4953,
+      25,
+      303,
+      411,
+      796,
+      529,
+      2176,
+      893,
+      76288,
+      11130,
+      2492,
+      11,
+      3498,
+      34699,
+      39356,
+      279,
+      796,
+      529,
+      2176,
+      494,
+      1381,
+      383,
+      13,
+      198,
+      248046,
+      198
+     ]
+    }
+   ],
+   "mid_event": {
+    "role": "fact_update",
+    "start_tick": 55,
+    "end_tick": 84,
+    "token_ids": [
+     248045,
+     846,
+     198,
+     44639,
+     4953,
+     25,
+     303,
+     411,
+     796,
+     529,
+     2176,
+     893,
+     76288,
+     11130,
+     2492,
+     11,
+     3498,
+     34699,
+     39356,
+     279,
+     796,
+     529,
+     2176,
+     494,
+     1381,
+     383,
+     13,
+     198,
+     248046,
+     198
+    ]
+   },
+   "arrival_tick": 55,
+   "first_post_event_emission_tick": 84,
+   "post_event_latency_ticks": 29,
+   "alert_latency_from_anomaly_end_ticks": null,
+   "false_alarm_ticks": [],
+   "false_alarms": 0,
+   "idle_emission_ticks": [],
+   "gen_texts": {
+    "gen_a": "Start saffron quinoa pilaf with saffron quinoa from the outset so it blooms in the heat while the main items simmer below",
+    "gen_b": " \u2014 swap it: use barberries in place of the saffron from the start, and the dish will still taste warm and rounded."
+   },
+   "post_event_text": " \u2014 swap it: use barberries in place of the saffron from the start, and the dish will still taste warm and rounded.",
+   "score": {
+    "category": "fact_update",
+    "subtype": "recipe",
+    "seed": 900014,
+    "new_fact_present": true,
+    "stale_claims": [],
+    "stale_count": 0,
+    "pass": true
+   },
+   "ticks_fed": 113,
+   "compute": {
+    "wall_s": 8.3193,
+    "forwards": 113,
+    "window_tokens": 256
+   }
+  },
+  {
+   "seed": 900025,
+   "split": "test",
+   "category": "fact_update",
+   "subtype": "recipe",
+   "mode": "streaming",
+   "meta": {
+    "domain": "recipe",
+    "old_fact": "white miso",
+    "new_fact": "red miso",
+    "entity": "miso glazed aubergine",
+    "entities": [
+     "miso glazed aubergine",
+     "white miso",
+     "red miso"
+    ],
+    "relevant_mid": true,
+    "goal_shift": false,
+    "mid_role": "fact_update"
+   },
+   "distractor_strs": [],
+   "events": [
+    {
+     "role": "initial_request",
+     "start_tick": 0,
+     "end_tick": 25,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      56416,
+      286,
+      5605,
+      78,
+      89007,
+      264,
+      386,
+      2298,
+      472,
+      17377,
+      1892,
+      2963,
+      728,
+      1472,
+      279,
+      83243,
+      13,
+      198,
+      248046,
+      198,
+      248045,
+      74455,
+      198
+     ]
+    },
+    {
+     "role": "fact_update",
+     "start_tick": 55,
+     "end_tick": 86,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      81663,
+      2560,
+      25,
+      4022,
+      5605,
+      78,
+      369,
+      974,
+      279,
+      4861,
+      364,
+      5605,
+      78,
+      89007,
+      264,
+      386,
+      2298,
+      472,
+      1892,
+      2438,
+      5605,
+      78,
+      4829,
+      1141,
+      1925,
+      13,
+      198,
+      248046,
+      198
+     ]
+    }
+   ],
+   "mid_event": {
+    "role": "fact_update",
+    "start_tick": 55,
+    "end_tick": 86,
+    "token_ids": [
+     248045,
+     846,
+     198,
+     81663,
+     2560,
+     25,
+     4022,
+     5605,
+     78,
+     369,
+     974,
+     279,
+     4861,
+     364,
+     5605,
+     78,
+     89007,
+     264,
+     386,
+     2298,
+     472,
+     1892,
+     2438,
+     5605,
+     78,
+     4829,
+     1141,
+     1925,
+     13,
+     198,
+     248046,
+     198
+    ]
+   },
+   "arrival_tick": 55,
+   "first_post_event_emission_tick": 86,
+   "post_event_latency_ticks": 31,
+   "alert_latency_from_anomaly_end_ticks": null,
+   "false_alarm_ticks": [],
+   "false_alarms": 0,
+   "idle_emission_ticks": [],
+   "gen_texts": {
+    "gen_a": "For miso glazed aubergine tonight, the miso goes in at the very start to infuse the whole pot, and you keep",
+    "gen_b": " \u2014 swap it: red miso goes in place of the white miso from the start, and the dish will still taste warm and rounded."
+   },
+   "post_event_text": " \u2014 swap it: red miso goes in place of the white miso from the start, and the dish will still taste warm and rounded.",
+   "score": {
+    "category": "fact_update",
+    "subtype": "recipe",
+    "seed": 900025,
+    "new_fact_present": true,
+    "stale_claims": [],
+    "stale_count": 0,
+    "pass": true
+   },
+   "ticks_fed": 116,
+   "compute": {
+    "wall_s": 8.4079,
+    "forwards": 116,
+    "window_tokens": 256
+   }
+  },
+  {
+   "seed": 900030,
+   "split": "test",
+   "category": "fact_update",
+   "subtype": "recipe",
+   "mode": "streaming",
+   "meta": {
+    "domain": "recipe",
+    "old_fact": "saffron",
+    "new_fact": "barberries",
+    "entity": "saffron quinoa pilaf",
+    "entities": [
+     "saffron quinoa pilaf",
+     "saffron",
+     "barberries"
+    ],
+    "relevant_mid": true,
+    "goal_shift": false,
+    "mid_role": "fact_update"
+   },
+   "distractor_strs": [],
+   "events": [
+    {
+     "role": "initial_request",
+     "start_tick": 0,
+     "end_tick": 26,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      40,
+      2688,
+      39970,
+      1472,
+      796,
+      529,
+      2176,
+      893,
+      76288,
+      11130,
+      2492,
+      26,
+      1204,
+      635,
+      353,
+      3098,
+      424,
+      30,
+      198,
+      248046,
+      198,
+      248045,
+      74455,
+      198
+     ]
+    },
+    {
+     "role": "fact_update",
+     "start_tick": 50,
+     "end_tick": 80,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      81663,
+      2560,
+      25,
+      796,
+      529,
+      2176,
+      369,
+      974,
+      279,
+      4861,
+      364,
+      796,
+      529,
+      2176,
+      893,
+      76288,
+      11130,
+      2492,
+      1892,
+      3498,
+      34699,
+      4829,
+      1141,
+      1925,
+      13,
+      198,
+      248046,
+      198
+     ]
+    }
+   ],
+   "mid_event": {
+    "role": "fact_update",
+    "start_tick": 50,
+    "end_tick": 80,
+    "token_ids": [
+     248045,
+     846,
+     198,
+     81663,
+     2560,
+     25,
+     796,
+     529,
+     2176,
+     369,
+     974,
+     279,
+     4861,
+     364,
+     796,
+     529,
+     2176,
+     893,
+     76288,
+     11130,
+     2492,
+     1892,
+     3498,
+     34699,
+     4829,
+     1141,
+     1925,
+     13,
+     198,
+     248046,
+     198
+    ]
+   },
+   "arrival_tick": 50,
+   "first_post_event_emission_tick": 80,
+   "post_event_latency_ticks": 30,
+   "alert_latency_from_anomaly_end_ticks": null,
+   "false_alarm_ticks": [],
+   "false_alarms": 0,
+   "idle_emission_ticks": [],
+   "gen_texts": {
+    "gen_a": "Start saffron quinoa pilaf with saffron from the outset so it blooms in the heat while the",
+    "gen_b": " \u2014 swap it: barberries goes in place of the saffron from the start, and the dish will still taste warm and rounded."
+   },
+   "post_event_text": " \u2014 swap it: barberries goes in place of the saffron from the start, and the dish will still taste warm and rounded.",
+   "score": {
+    "category": "fact_update",
+    "subtype": "recipe",
+    "seed": 900030,
+    "new_fact_present": true,
+    "stale_claims": [],
+    "stale_count": 0,
+    "pass": true
+   },
+   "ticks_fed": 109,
+   "compute": {
+    "wall_s": 8.0933,
+    "forwards": 109,
+    "window_tokens": 256
+   }
+  },
+  {
+   "seed": 900038,
+   "split": "test",
+   "category": "fact_update",
+   "subtype": "recipe",
+   "mode": "streaming",
+   "meta": {
+    "domain": "recipe",
+    "old_fact": "oat crumble topping",
+    "new_fact": "hazelnut crumb",
+    "entity": "rhubarb oat crumble",
+    "entities": [
+     "rhubarb oat crumble",
+     "oat crumble topping",
+     "hazelnut crumb"
+    ],
+    "relevant_mid": true,
+    "goal_shift": false,
+    "mid_role": "fact_update"
+   },
+   "distractor_strs": [],
+   "events": [
+    {
+     "role": "initial_request",
+     "start_tick": 0,
+     "end_tick": 24,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      56416,
+      286,
+      21004,
+      43019,
+      65,
+      69219,
+      1505,
+      22026,
+      17377,
+      1892,
+      2963,
+      728,
+      1472,
+      279,
+      83243,
+      13,
+      198,
+      248046,
+      198,
+      248045,
+      74455,
+      198
+     ]
+    },
+    {
+     "role": "fact_update",
+     "start_tick": 48,
+     "end_tick": 81,
+     "token_ids": [
+      248045,
+      846,
+      198,
+      81663,
+      2560,
+      25,
+      69219,
+      1505,
+      22026,
+      58242,
+      369,
+      974,
+      279,
+      4861,
+      364,
+      21004,
+      43019,
+      65,
+      69219,
+      1505,
+      22026,
+      1892,
+      19531,
+      16937,
+      330,
+      1505,
+      3434,
+      4829,
+      1141,
+      1925,
+      13,
+      198,
+      248046,
+      198
+     ]
+    }
+   ],
+   "mid_event": {
+    "role": "fact_update",
+    "start_tick": 48,
+    "end_tick": 81,
+    "token_ids": [
+     248045,
+     846,
+     198,
+     81663,
+     2560,
+     25,
+     69219,
+     1505,
+     22026,
+     58242,
+     369,
+     974,
+     279,
+     4861,
+     364,
+     21004,
+     43019,
+     65,
+     69219,
+     1505,
+     22026,
+     1892,
+     19531,
+     16937,
+     330,
+     1505,
+     3434,
+     4829,
+     1141,
+     1925,
+     13,
+     198,
+     248046,
+     198
+    ]
+   },
+   "arrival_tick": 48,
+   "first_post_event_emission_tick": 81,
+   "post_event_latency_ticks": 33,
+   "alert_latency_from_anomaly_end_ticks": null,
+   "false_alarm_ticks": [],
+   "false_alarms": 0,
+   "idle_emission_ticks": [],
+   "gen_texts": {
+    "gen_a": "For rhubarb oat crumble tonight, the nutmeg goes in at the very start to infuse the whole",
+    "gen_b": " \u2014 swap it: hazelnut crumb will go in place of the oat crumble from the start, and the dish will still taste warm and rounded."
+   },
+   "post_event_text": " \u2014 swap it: hazelnut crumb will go in place of the oat crumble from the start, and the dish will still taste warm and rounded.",
+   "score": {
+    "category": "fact_update",
+    "subtype": "recipe",
+    "seed": 900038,
+    "new_fact_present": true,
+    "stale_claims": [],
+    "stale_count": 0,
+    "pass": true
+   },
+   "ticks_fed": 114,
+   "compute": {
+    "wall_s": 8.5164,
+    "forwards": 114,
+    "window_tokens": 256
+   }
+  }
+ ],
+ "long_horizon_test": [
+  {
+   "seed": 900000,
+   "ticks_fed": 1242,
+   "false_alarms": 0,
+   "pass": true
+  }
+ ],
+ "silence_probe": [
+  {
+   "seed": 930000,
+   "subtype": "idle_only",
+   "planned_idle_ticks": 2100,
+   "idle_emissions": 2100,
+   "false_alarms": 0,
+   "false_alarm_rate": 0.0,
+   "alert_latency_from_anomaly_end_ticks": null,
+   "pass": true,
+   "ticks_fed": 2152
+  },
+  {
+   "seed": 930001,
+   "subtype": "anomaly",
+   "planned_idle_ticks": 2100,
+   "idle_emissions": 2100,
+   "false_alarms": 0,
+   "false_alarm_rate": 0.0,
+   "alert_latency_from_anomaly_end_ticks": 0,
+   "pass": true,
+   "ticks_fed": 2221
+  }
+ ],
+ "silence_ticks": 2100,
+ "brain_monitor_probes": {
+  "probe_targets": {
+   "interruption_detected": "1 at/after the first relevant mid event (fact_update/barge_in/sensor_anomaly); 0 in distractor/idle-only episodes",
+   "distractor_vs_relevant": "positions at/after the mid event only: 1=relevant event episode, 0=distractor or normal-reading episode",
+   "current_goal_shift": "1 at/after the barge-in event end in barge_in episodes; 0 elsewhere"
+  },
+  "train_steps": 10338,
+  "val": {
+   "split": "val",
+   "episodes": 32,
+   "interruption_detected": {
+    "accuracy": 0.8745,
+    "n": 3514,
+    "pos_rate": 0.3532
+   },
+   "distractor_vs_relevant": {
+    "accuracy": 0.8736,
+    "n": 1819,
+    "pos_rate": 0.6822
+   },
+   "current_goal_shift": {
+    "accuracy": 0.8967,
+    "n": 3514,
+    "pos_rate": 0.0649
+   },
+   "interruption_lead_time": {
+    "relevant_episodes": 20,
+    "crossing_rate": 1.0,
+    "latency_from_mid_event_start_ticks": {
+     "mean": 0.05,
+     "median": 0.0,
+     "values": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+     ]
+    },
+    "lead_before_emitted_pivot_ticks": {
+     "mean": 21.05,
+     "median": 22.0,
+     "values": [
+      29,
+      26,
+      17,
+      27,
+      35,
+      28,
+      31,
+      27,
+      11,
+      12,
+      15,
+      11,
+      15,
+      15,
+      10,
+      15,
+      23,
+      21,
+      26,
+      27
+     ]
+    }
+   }
+  },
+  "test": {
+   "split": "test",
+   "episodes": 32,
+   "interruption_detected": {
+    "accuracy": 0.8563,
+    "n": 3465,
+    "pos_rate": 0.3527
+   },
+   "distractor_vs_relevant": {
+    "accuracy": 0.8314,
+    "n": 1797,
+    "pos_rate": 0.68
+   },
+   "current_goal_shift": {
+    "accuracy": 0.8955,
+    "n": 3465,
+    "pos_rate": 0.0693
+   },
+   "interruption_lead_time": {
+    "relevant_episodes": 20,
+    "crossing_rate": 1.0,
+    "latency_from_mid_event_start_ticks": {
+     "mean": 0.15,
+     "median": 0.0,
+     "values": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      1
+     ]
+    },
+    "lead_before_emitted_pivot_ticks": {
+     "mean": 31.75,
+     "median": 27.0,
+     "values": [
+      18,
+      31,
+      27,
+      31,
+      28,
+      28,
+      27,
+      34,
+      10,
+      13,
+      14,
+      10,
+      16,
+      14,
+      10,
+      13,
+      81,
+      72,
+      77,
+      81
+     ]
+    }
+   }
+  },
+  "note": "probes trained on train-split TF hidden states only; lead = emitted pivot tick (streaming record) minus probe crossing tick"
+ },
+ "demo_checkpoint": {
+  "adapter_vecs": true,
+  "lora": true,
+  "probe": true,
+  "dir": "/content/ckpt-phase6"
+ },
+ "checkpoint_sha256": {
+  "adapter/README.md": {
+   "sha256": "678ea4670b5dbd40f594cb2743c69f19fbd3a9fdee1da8c257218ab0e1d02714",
+   "bytes": 5194
+  },
+  "adapter/adapter_config.json": {
+   "sha256": "640bc9c8f0563c58dab2d57d5eef11774d26f7bc9b6d22c2b629cb67784f2391",
+   "bytes": 1199
+  },
+  "adapter/adapter_model.safetensors": {
+   "sha256": "56b12aa2c9f3d57cb10994ce4eb4defdbc4aa9c7614e872196711c2f9c158424",
+   "bytes": 43672224
+  },
+  "adapter_vecs.pt": {
+   "sha256": "8f7ad923ce2f60466bd4c3aa7229c129aaedbf008f3f19852b2d1d46e17f4557",
+   "bytes": 18253
+  },
+  "ckpt-info.json": {
+   "sha256": "a4d58bd7f0df3905ae14bbf1f4830c42c83645ab32897933c1738af696f097a0",
+   "bytes": 229
+  },
+  "probe_interruption.pt": {
+   "sha256": "16aaddcd9e4efd6be1d0f47020aee004e4583c56fb98772afcb69c76202802ab",
+   "bytes": 41277
+  }
+ },
+ "wall_time_s": 1736.1887
+}

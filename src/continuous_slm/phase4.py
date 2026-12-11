@@ -259,7 +259,7 @@ def _restore4(stream_model, state: dict) -> None:
 
 
 def train_openended(stream_model, train_pos, val_pos, device, epochs=3, lr=2e-4,
-                    batch_size=4, seed=0, weight_decay=0.01) -> dict:
+                    batch_size=4, seed=0, weight_decay=0.01, length_grouped=False) -> dict:
     """LoRA + adapter training on next-token targets at gen/idle positions.
 
     Checkpoint selection (pre-registered): lowest teacher-forced val loss
@@ -295,10 +295,32 @@ def train_openended(stream_model, train_pos, val_pos, device, epochs=3, lr=2e-4,
     print(f"val TF loss (untrained): {val_loss0:.4f}", flush=True)
     for epoch in range(epochs):
         stream_model.train()
-        rng.shuffle(order)
+        if length_grouped:
+            # Length-bucketed batches (batch order shuffled) with a token
+            # budget: keeps padding blow-up from long-idle augmentation
+            # episodes bounded and caps activation memory (a batch of four
+            # ~700-token episodes OOMs a 22GB L4 at batch_size=4).
+            token_budget = 1000
+            by_len = sorted(order, key=lambda j: len(train_pos[j]["token_ids"]))
+            batches, cur = [], []
+            for j in by_len:
+                cur_len = len(train_pos[j]["token_ids"])
+                if cur and (len(cur) >= batch_size
+                            or (len(cur) + 1) * cur_len > token_budget):
+                    batches.append(cur)
+                    cur = []
+                cur.append(j)
+            if cur:
+                batches.append(cur)
+            rng.shuffle(batches)
+            epoch_batches = batches
+        else:
+            rng.shuffle(order)
+            epoch_batches = [order[i:i + batch_size]
+                             for i in range(0, len(order), batch_size)]
         ep_loss, seen_w = 0.0, 0.0
-        for i in range(0, len(order), batch_size):
-            chunk = [train_pos[j] for j in order[i:i + batch_size]]
+        for batch_idx in epoch_batches:
+            chunk = [train_pos[j] for j in batch_idx]
             for g in optimizer.param_groups:
                 g["lr"] = lr_at(step)
             optimizer.zero_grad(set_to_none=True)

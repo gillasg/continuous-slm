@@ -28,8 +28,15 @@ synthetic generator whose composite labels are correct by construction.
   plus a real live runtime (`--live --ckpt`, needs a saved checkpoint), a live
   interruption-probe meter, an event log, a systemd user unit and headless
   Playwright QA (`scripts/qa_demo_playwright.py`); results in
-  `reports/phase5-live-demo.md` + `metrics-phase5-demo.json`. Phase 5 Part B
-  (recipe fact-update + long-horizon silence fixes) is not started.
+  `reports/phase5-live-demo.md` + `metrics-phase5-demo.json`. **Phase 6**:
+  retrain with persisted weights (`checkpoints/phase6`, gitignored, sha256
+  manifest inside), recipe oversample + custom substitution augmentation
+  and long-idle training (`phase6.py`, `benchmark6.py`), live demo served
+  from the checkpoint on CPU (`--live --ckpt checkpoints/phase6`, dtype
+  float32; event segments prefilled in one forward, generation sequential),
+  log-monitor/barge-in scenarios in `demo/live.py`, QA in
+  `scripts/qa_phase6_playwright.py`; results in
+  `reports/phase6-live-brain.md` + `metrics-phase6-live-brain.json`.
 - Phase 4 backbone: `Qwen/Qwen3.5-2B` instruct (public, ungated,
   Apache-2.0; verified live on HF), rank-16 LoRA always-on per the Phase 4
   spec (Q/K/V/O + MLP) plus the Dual-Channel Stream Adapter (learned
@@ -120,6 +127,17 @@ python -m continuous_slm.benchmark4 --device cuda \
     --out reports/metrics-phase4-openended.json \
     --replay-out reports/replay-phase4-openended.json \
     --save-dir reports/ckpt-phase4   # persists LoRA + channels + probe for the live demo
+
+# Phase 6 real run (Colab L4): see scripts/colab_bootstrap6.py
+python -m continuous_slm.benchmark6 --device cuda \
+    --model-id Qwen/Qwen3.5-2B-Base --epochs 2 --seeds 0,1 \
+    --out reports/metrics-phase6-live-brain.json \
+    --save-dir checkpoints/phase6   # LoRA + channels + probe + sha256sums.json
+
+# Phase 6 live demo (CPU host, from the saved checkpoint)
+python -m continuous_slm.demo --live --ckpt checkpoints/phase6 \
+    --model-id Qwen/Qwen3.5-2B-Base --device cpu --dtype float32 --port 8770
+python scripts/qa_phase6_playwright.py   # against the running service
 ```
 
 ## Layout
@@ -138,13 +156,17 @@ python -m continuous_slm.benchmark4 --device cuda \
 - `src/continuous_slm/openended.py` — Phase 4 generator (5 categories, disjoint pools) + rubric (torch-free).
 - `src/continuous_slm/phase4.py` — Phase 4 adapter, training, streaming/turn-based/polling schedulers, probes.
 - `src/continuous_slm/benchmark4.py` — Phase 4 runner, writes metrics-phase4-openended.json + replay.
+- `src/continuous_slm/phase6.py` — Phase 6 augmentation (recipe oversample, custom substitutions disjoint from all Phase 4 pools, long-idle episodes).
+- `src/continuous_slm/benchmark6.py` — Phase 6 runner: seed selection by validation generation rubric, test eval, long-silence probe, checkpoint + sha256 manifest, metrics-phase6-live-brain.json.
 - `scripts/colab_bootstrap.py` — Phase 1 exec entrypoint inside the Colab VM.
 - `scripts/colab_bootstrap2.py` — Phase 2-3 exec entrypoint inside the Colab VM.
 - `scripts/colab_bootstrap4.py` — Phase 4 exec entrypoint inside the Colab VM (env-counted smoke/full).
+- `scripts/colab_bootstrap6.py` — Phase 6 exec entrypoint inside the Colab VM (env knobs P6_*; tars checkpoint to /content/ckpt-phase6.tgz).
 - `src/continuous_slm/demo/` — Phase 5 Part A live demo: `server.py` (FastAPI + WebSocket),
   `timeline.py` (recorded replay runtime), `live.py` (real model runtime), `static/index.html`
   (single-file UI).
 - `scripts/continuous-slm-demo.service` + `scripts/install-demo-service.sh` — systemd user unit.
 - `scripts/qa_demo_playwright.py` — headless tick-ordering QA (+ screenshots in `reports/phase5-demo-qa/`).
+- `scripts/qa_phase6_playwright.py` — Phase 6 live-service QA (barge-in, log-monitor, typed fact; screenshots in `reports/phase6-demo-qa/`).
 - `scripts/build_demo_metrics.py` — writes `reports/metrics-phase5-demo.json`.
-- `reports/` — Phase 1 report + metrics; Phase 2-3 report + metrics + replay JSON; Phase 4 report + metrics + replay JSON; Phase 5 demo report + metrics + QA screenshots.
+- `reports/` — Phase 1 report + metrics; Phase 2-3 report + metrics + replay JSON; Phase 4 report + metrics + replay JSON; Phase 5 demo report + metrics + QA screenshots; Phase 6 live-brain report + metrics + QA screenshots. Trained weights live in `checkpoints/phase6/` (gitignored, never committed).

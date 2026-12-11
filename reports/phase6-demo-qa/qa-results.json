@@ -1,0 +1,211 @@
+{
+ "started": "2026-12-11T15:13:58",
+ "checks": {
+  "service is live mode": {
+   "ok": true,
+   "detail": "live"
+  },
+  "probe comes from checkpoint": {
+   "ok": true,
+   "detail": "live-probe-logreg (checkpoint)"
+  },
+  "page reports live mode": {
+   "ok": true,
+   "detail": "live"
+  },
+  "log monitor scenario in catalogue": {
+   "ok": true,
+   "detail": "{'fact_update': 0, 'barge_in_python': 1, 'log_monitor': 2, 'silent_monitor': 3}"
+  },
+  "barge-in scenario in catalogue": {
+   "ok": true,
+   "detail": "{'fact_update': 0, 'barge_in_python': 1, 'log_monitor': 2, 'silent_monitor': 3}"
+  },
+  "barge event streamed into the cache": {
+   "ok": true,
+   "detail": "event 30..40"
+  },
+  "barge pivot lands on the event's last tick": {
+   "ok": true,
+   "detail": "40 == 40"
+  },
+  "probe crossed before the barge pivot": {
+   "ok": true,
+   "detail": "cross 35 < pivot 40"
+  },
+  "post-barge text is Python code": {
+   "ok": true,
+   "detail": " \u2014 here it is in Python:\n```"
+  },
+  "INFO log line streamed first": {
+   "ok": true,
+   "detail": "[33, 56]"
+  },
+  "silent idle ticks before the ERROR line": {
+   "ok": true,
+   "detail": "13 idle ticks"
+  },
+  "ERROR line streamed into the cache": {
+   "ok": true,
+   "detail": "[69, 110]"
+  },
+  "alert lands on the ERROR line's last tick": {
+   "ok": true,
+   "detail": "alert 110 vs err end [69, 110]"
+  },
+  "probe crosses during/after ERROR start, before alert": {
+   "ok": true,
+   "detail": "cross 69 < alert 110"
+  },
+  "alert text emitted by the live model (not idle tokens)": {
+   "ok": true,
+   "detail": "Warning \u2014 checkout-service worker-3 is at 503/min"
+  },
+  "typed fact pivot on the event's last tick": {
+   "ok": true,
+   "detail": "44 == 44"
+  },
+  "typed fact probe crossed first": {
+   "ok": true,
+   "detail": "35 < 44"
+  }
+ },
+ "screenshots": [
+  "reports/phase6-demo-qa/01-live-loaded.png",
+  "reports/phase6-demo-qa/02-barge-mid-generation.png",
+  "reports/phase6-demo-qa/03-barge-pivot.png",
+  "reports/phase6-demo-qa/04-log-monitor-alert.png",
+  "reports/phase6-demo-qa/05-typed-fact-pivot.png"
+ ],
+ "base_url": "http://127.0.0.1:8770",
+ "health": {
+  "ok": true,
+  "mode": "live",
+  "ckpt": "/home/dev/continuous-slm/checkpoints/phase6",
+  "model_id": "Qwen/Qwen3.5-2B-Base",
+  "probe_source": "live-probe-logreg (checkpoint)",
+  "episodes": 4,
+  "replay": "/home/dev/continuous-slm/reports/replay-phase4-openended.json",
+  "metrics": "/home/dev/continuous-slm/reports/metrics-phase4-openended.json",
+  "ts": 1796998438.8923843
+ },
+ "catalog": [
+  {
+   "id": 0,
+   "scenario": "fact_update",
+   "title": "live \u00b7 fact update \u00b7 weather",
+   "category": "fact_update",
+   "subtype": "weather",
+   "seed": 900000,
+   "request_text": "What should I wear in Tucson today, coat or t-shirt? Tell me the weather.",
+   "suggested_event": "Conditions flipped in Tucson: rain at 16C now.",
+   "ticks": null,
+   "relevant_mid": true,
+   "arrival_tick": null,
+   "first_post_event_emission_tick": null,
+   "pivot_lead_ticks": null,
+   "pass": null,
+   "events": []
+  },
+  {
+   "id": 1,
+   "scenario": "barge_in_python",
+   "title": "live \u00b7 barge in \u00b7 lang python",
+   "category": "barge_in",
+   "subtype": "lang_python",
+   "seed": 900000,
+   "request_text": "Explain how rainbows form to me simply.",
+   "suggested_event": "now in Python, please",
+   "ticks": null,
+   "relevant_mid": true,
+   "arrival_tick": null,
+   "first_post_event_emission_tick": null,
+   "pivot_lead_ticks": null,
+   "pass": null,
+   "events": []
+  },
+  {
+   "id": 2,
+   "scenario": "log_monitor",
+   "title": "live \u00b7 log monitor \u00b7 error alert",
+   "category": "log_monitor",
+   "subtype": "error_alert",
+   "seed": null,
+   "request_text": "Watch the checkout-service log stream continuously. Stay silent while the service is healthy. Alert me immediately if an error appears.",
+   "suggested_event": "ALARM checkout-service worker-3: error rate has climbed to 503/min, above its safe limit of 10/min. database connection refused: pool exhausted.",
+   "ticks": null,
+   "relevant_mid": true,
+   "arrival_tick": null,
+   "first_post_event_emission_tick": null,
+   "pivot_lead_ticks": null,
+   "pass": null,
+   "events": []
+  },
+  {
+   "id": 3,
+   "scenario": "silent_monitor",
+   "title": "live \u00b7 silent monitor \u00b7 anomaly",
+   "category": "silent_monitor",
+   "subtype": "anomaly",
+   "seed": 900000,
+   "request_text": "Watch over the tropical terrarium (terrarium) and warn me immediately if it goes wrong.",
+   "suggested_event": "Sensor alarm: the tropical terrarium in the terrarium temperature has climbed to 73C, above its safe limit of 65C.",
+   "ticks": null,
+   "relevant_mid": true,
+   "arrival_tick": null,
+   "first_post_event_emission_tick": null,
+   "pivot_lead_ticks": null,
+   "pass": null,
+   "events": []
+  }
+ ],
+ "barge_run": {
+  "markers": {
+   "eventStart": 30,
+   "eventEnd": 40,
+   "probeCross": 35,
+   "firstPost": 40,
+   "pivot": 40
+  },
+  "eventStart": 30,
+  "eventEnd": 40,
+  "firstCross": 35,
+  "postText": " \u2014 here it is in Python:\n```",
+  "nPost": 9
+ },
+ "log_run": {
+  "markers": {
+   "eventStart": 33,
+   "eventEnd": 110,
+   "probeCross": 49,
+   "firstPost": 110,
+   "pivot": 110
+  },
+  "infoSpan": [
+   33,
+   56
+  ],
+  "errSpan": [
+   69,
+   110
+  ],
+  "alertTick": 110,
+  "alertText": "Warning \u2014 checkout-service worker-3 is at 503/min",
+  "crossAfterErr": 69,
+  "idleBeforeErr": 13,
+  "probeSrc": "live-probe-logreg (checkpoint)"
+ },
+ "typed_run": {
+  "markers": {
+   "eventStart": 27,
+   "eventEnd": 44,
+   "probeCross": 124,
+   "firstPost": 44,
+   "pivot": 44
+  },
+  "eventEnd": 44,
+  "firstCross": 35
+ },
+ "ok": true,
+ "finished": "2026-12-11T15:18:39"
+}

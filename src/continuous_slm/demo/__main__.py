@@ -3,9 +3,9 @@
 Replay mode needs only fastapi/uvicorn (no torch):
     python -m continuous_slm.demo --port 8770
 
-Live mode needs torch + a Phase-4 checkpoint:
-    python -m continuous_slm.demo --live --ckpt reports/ckpt-phase4 \
-        --model-id Qwen/Qwen3.5-2B --device cuda --dtype float16 --port 8770
+Live mode needs torch + a Phase-6 checkpoint:
+    python -m continuous_slm.demo --live --ckpt checkpoints/phase6 \
+        --model-id Qwen/Qwen3.5-2B-Base --device cpu --dtype float32 --port 8770
 
 ``--tiny`` runs the live path on the random-weight CPU test trunk (QA only).
 """
@@ -28,7 +28,7 @@ def main(argv=None) -> int:
     ap.add_argument("--live", action="store_true", help="run the real model")
     ap.add_argument("--tiny", action="store_true", help="live path on the CPU test trunk")
     ap.add_argument("--ckpt", default=None)
-    ap.add_argument("--model-id", default="Qwen/Qwen3.5-2B")
+    ap.add_argument("--model-id", default="Qwen/Qwen3.5-2B-Base")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--dtype", default="float32")
     ap.add_argument("--print-catalog", action="store_true")

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>continuous-slm · phase 5 · live full-duplex demo</title>
+<title>continuous-slm · phase 6 · live full-duplex brain</title>
 <style>
   :root{
     --bg:#0a0c10; --panel:#11141a; --panel2:#0d1015; --line:rgba(255,255,255,.085);
@@ -144,7 +144,7 @@
 </head>
 <body>
 <header>
-  <div class="brand"><span class="dot"></span><b>continuous-slm</b> · phase 5 · live full-duplex</div>
+  <div class="brand"><span class="dot"></span><b>continuous-slm</b> · phase 6 · live full-duplex brain</div>
   <div class="hud">
     <div class="item"><label>mode</label><b id="modeBadge">connecting</b></div>
     <div class="item"><label>tick</label><b id="tickHud">0</b></div>
@@ -154,7 +154,7 @@
 
 <div class="caveat" id="caveat">
   <b>research demo</b>
-  <span id="caveatText">Single seed, one training run, known weak slices shown on purpose: recipe fact-updates 3/7, silence drift past the trained horizon, lexical rubric limits.</span>
+  <span id="caveatText">Phase 6 live weights on CPU: ticks arrive as computed, slower than real time. Recipe, silence and probe numbers: reports/phase6-live-brain.md.</span>
 </div>
 
 <main>
@@ -197,6 +197,12 @@
       <textarea id="factinput" placeholder="type a new fact / barge-in, then inject — live mode streams it into the running generation"></textarea>
       <button id="injectBtn" class="primary">inject</button>
     </div>
+
+    <div class="bar">
+      <button id="logScriptBtn" class="danger">▶ log-monitor script (INFO → ERROR)</button>
+      <button id="bargeScriptBtn" class="danger">⚡ barge-in: “now in Python, please”</button>
+      <span class="mono" style="color:var(--faint)">real-world streaming scenarios, live model</span>
+    </div>
   </section>
 
   <aside class="instruments">
@@ -228,9 +234,8 @@
 </main>
 
 <footer>
-  <b>what is real:</b> every emitted token, tick number and event span in replay mode is the recorded Phase-4 output
-  (<span class="mono">replay-phase4-openended.json</span>); probe crossing ticks are the recorded per-episode crossings.
-  The probe <i>score</i> between ticks is interpolated — the Phase-4 probe weights were not persisted.
+  <b>what is real:</b> <span id="footMode">live mode runs the Phase 6 checkpoint token-by-token on this host; typed facts, log lines and
+  barge-ins enter the same KV-cache stream as generation, and the probe score is computed from the final hidden state every tick.</span>
   <span id="footProbe"></span>
 </footer>
 
@@ -285,6 +290,9 @@
       $("bargeBtn").textContent = live ? "⚡ barge in" : "⚡ deliver interruption";
       $("factinput").disabled = !live;
       $("injectBtn").disabled = !live;
+      $("logScriptBtn").disabled = !live;
+      $("bargeScriptBtn").disabled = !live;
+      if (!live) $("footMode").textContent = "replay mode: recorded Phase-4 stream; probe crossings recorded, curve interpolated.";
       $("factinput").placeholder = live
         ? "type a new fact / barge-in, then inject — it streams into the running generation"
         : "replay mode: the recorded interruption is delivered with the button above";
@@ -384,7 +392,7 @@
           + (probeTick != null && probeTick < f.tick ? ` · probe crossed ${f.tick - probeTick} ticks earlier` : "");
       }
       const txt = f.out;
-      if (txt.trim() === "<idle>") {
+      if (txt.trim() === "<idle>" || txt.trim() === "idle") {
         state.idleCount = (state.idleCount || 0) + 1;
         if (state.idleCount <= 60) appendGen(`<span class="idle">·</span>`);
       } else {
@@ -519,6 +527,14 @@
     if (!text) return;
     send({type: "barge", text, play: true});
     $("factinput").value = "";
+  };
+  $("logScriptBtn").onclick = () => {
+    send({type: "script", name: "log_monitor", play: true});
+    state.playing = true;
+  };
+  $("bargeScriptBtn").onclick = () => {
+    send({type: "script", name: "barge_python", play: true});
+    state.playing = true;
   };
   $("gate").onchange = () => send({type: "load", id: state.episode, gate: $("gate").checked});
 

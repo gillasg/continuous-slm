@@ -130,9 +130,10 @@ def test_live_runtime_pivots_on_event_end_tick():
     sess = rt.new_session(0)
     sess.start("Tell me about the weather in Tucson.")
 
-    # feed the initial request
+    # feed the initial request (event chunks prefill in one forward and
+    # frame out of the backlog one tick at a time)
     for _ in range(60):
-        if not sess.event_queue:
+        if not sess.event_queue and not sess.backlog:
             break
         sess.step()
     assert sess.event_queue == []

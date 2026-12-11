@@ -35,10 +35,11 @@ BASE_PERIOD_MS = 220.0
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 CAVEAT = (
-    "Research demo, not a product. Single seed, one Phase-4 training run, and "
-    "known weak slices are visible here on purpose: recipe fact-updates (3/7), "
-    "silence that drifts past the trained horizon, and a lexical rubric that "
-    "cannot judge topical correctness."
+    "Research demo, not a product. Phase 6 live weights: Qwen3.5-2B-Base + "
+    "rank-16 LoRA + dual-channel stream adapter, served on CPU (ticks arrive "
+    "as computed, slower than real time). Silence, recipe and probe numbers "
+    "are measured in reports/phase6-live-brain.md; the lexical rubric cannot "
+    "judge topical correctness."
 )
 
 
@@ -143,7 +144,14 @@ class Session:
         return self.live.summary()
 
     # -- controls ----------------------------------------------------------
-    def barge(self, text: str | None = None) -> dict:
+    def script(self, name: str | None = None) -> dict:
+        if self.mode == "replay":
+            return {"type": "info", "message": "scripts run in live mode only"}
+        if self.live is None:
+            self.load()
+        return self.live.arm_script(name or "")
+
+    def barge(self, text: str | None = None, role: str = "fact_update") -> dict:
         if self.mode == "replay":
             arrival = self.meta.get("arrival_tick")
             if arrival is None:
@@ -156,7 +164,7 @@ class Session:
                     "tick": self.cursor}
         if self.live is None:
             self.load()
-        tick = self.live.inject(text or "", role="fact_update")
+        tick = self.live.inject(text or "", role=role or "fact_update")
         return {"type": "info", "message": "event queued", "tick": tick}
 
 
@@ -176,6 +184,8 @@ def create_app(runtime, caveat: str = CAVEAT, replay_path: str | None = None,
         return JSONResponse({
             "ok": True,
             "mode": runtime.mode,
+            "ckpt": getattr(runtime, "ckpt", None),
+            "model_id": getattr(runtime, "model_id", None),
             "probe_source": runtime.probe_source,
             "episodes": len(runtime.catalog()),
             "replay": replay_path,
@@ -219,7 +229,12 @@ def create_app(runtime, caveat: str = CAVEAT, replay_path: str | None = None,
                         await send({"type": "awaiting_barge", "tick": sess.cursor})
                         continue
                     t0 = time.perf_counter()
-                    frame = sess.next_frame()
+                    if sess.mode == "live":
+                        # Model steps block for seconds on CPU; keep the
+                        # event loop (and this socket) responsive.
+                        frame = await asyncio.to_thread(sess.next_frame)
+                    else:
+                        frame = sess.next_frame()
                     if frame is None:
                         sess.playing = False
                         await send({"type": "done", "summary": sess.summary()})
@@ -256,7 +271,10 @@ def create_app(runtime, caveat: str = CAVEAT, replay_path: str | None = None,
                                 "caveat": caveat,
                                 "catalog": runtime.catalog()})
                 elif kind == "load":
-                    meta = sess.load(msg.get("id"))
+                    if sess.mode == "live":
+                        meta = await asyncio.to_thread(sess.load, msg.get("id"))
+                    else:
+                        meta = sess.load(msg.get("id"))
                     sess.gate_at_interruption = bool(msg.get("gate", True))
                     await send({"type": "meta", "meta": meta})
                 elif kind == "play":
@@ -268,15 +286,31 @@ def create_app(runtime, caveat: str = CAVEAT, replay_path: str | None = None,
                 elif kind == "speed":
                     sess.speed = float(msg.get("speed", 1.0))
                 elif kind == "step":
-                    frame = sess.next_frame()
+                    if sess.mode == "live":
+                        frame = await asyncio.to_thread(sess.next_frame)
+                    else:
+                        frame = sess.next_frame()
                     if frame is None:
                         await send({"type": "done", "summary": sess.summary()})
                     else:
                         await send({"type": "tick", "frame": frame})
                 elif kind == "barge":
-                    info = sess.barge(msg.get("text"))
+                    # inject() takes the runtime lock held by a running step;
+                    # never block the event loop on it.
+                    if sess.mode == "live":
+                        info = await asyncio.to_thread(
+                            sess.barge, msg.get("text"), msg.get("role", "fact_update"))
+                    else:
+                        info = sess.barge(msg.get("text"), role=msg.get("role", "fact_update"))
                     await send(info)
                     sess._gate_passed = True
+                    sess.playing = bool(msg.get("play", True))
+                elif kind == "script":
+                    if sess.mode == "live":
+                        info = await asyncio.to_thread(sess.script, msg.get("name"))
+                    else:
+                        info = sess.script(msg.get("name"))
+                    await send(info)
                     sess.playing = bool(msg.get("play", True))
                 elif kind == "reset":
                     meta = sess.load()
