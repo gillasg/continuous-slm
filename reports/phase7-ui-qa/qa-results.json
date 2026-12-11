@@ -1,0 +1,177 @@
+{
+ "started": "2026-12-11T15:47:41",
+ "checks": {
+  "service is live mode": {
+   "ok": true,
+   "detail": "live"
+  },
+  "probe comes from the checkpoint": {
+   "ok": true,
+   "detail": "live-probe-logreg (checkpoint)"
+  },
+  "page returns 200": {
+   "ok": true,
+   "detail": null
+  },
+  "status pill is LIVE": {
+   "ok": true,
+   "detail": "LIVE \u00b7 Qwen3.5-2B"
+  },
+  "first preset auto-starts on load": {
+   "ok": true,
+   "detail": "after 0.02s"
+  },
+  "model warm: stream emitted frames": {
+   "ok": true,
+   "detail": null
+  },
+  "zero console/page errors": {
+   "ok": true,
+   "detail": ""
+  },
+  "status pill names the model": {
+   "ok": true,
+   "detail": "LIVE \u00b7 Qwen3.5-2B"
+  },
+  "status dot pulses green": {
+   "ok": true,
+   "detail": null
+  },
+  "exactly one stream box": {
+   "ok": true,
+   "detail": null
+  },
+  "no sidebars / aside panels": {
+   "ok": true,
+   "detail": null
+  },
+  "three preset pills": {
+   "ok": true,
+   "detail": null
+  },
+  "input placeholder is mid-stream interrupt": {
+   "ok": true,
+   "detail": "Type mid-stream to interrupt..."
+  },
+  "probe meter is inside the stream box": {
+   "ok": true,
+   "detail": null
+  },
+  "only one status pill": {
+   "ok": true,
+   "detail": null
+  },
+  "four live scenarios in catalogue": {
+   "ok": true,
+   "detail": "['barge_in_python', 'fact_update', 'log_monitor', 'silent_monitor']"
+  },
+  "auto-start run is playing": {
+   "ok": true,
+   "detail": null
+  },
+  "stream emits tokens": {
+   "ok": true,
+   "detail": "4 frames"
+  },
+  "typed interruption lands inline": {
+   "ok": true,
+   "detail": null
+  },
+  "model pivot is marked inline": {
+   "ok": true,
+   "detail": "pivot tick 37"
+  },
+  "interruption text is shown in the stream": {
+   "ok": true,
+   "detail": "Weather update: it is now 38 degrees and raining."
+  },
+  "probe values vary while streaming": {
+   "ok": true,
+   "detail": "n=51 distinct=8 spread=1.00"
+  },
+  "probe meter bar moves": {
+   "ok": true,
+   "detail": "100.0%"
+  },
+  "probe crossed during the interruption": {
+   "ok": true,
+   "detail": null
+  },
+  "Watch Server Logs preset starts a run": {
+   "ok": true,
+   "detail": null
+  },
+  "log monitor streams a log line": {
+   "ok": true,
+   "detail": null
+  },
+  "log line text is visible in the stream": {
+   "ok": true,
+   "detail": "INFO checkout-service worker-3 request completed status=200"
+  },
+  "Silent Monitor preset starts a run": {
+   "ok": true,
+   "detail": null
+  },
+  "status pill is LIVE (silent phase)": {
+   "ok": true,
+   "detail": "LIVE \u00b7 Qwen3.5-2B"
+  },
+  "Silent Monitor preset selected": {
+   "ok": true,
+   "detail": null
+  },
+  "Silent Monitor run is playing": {
+   "ok": true,
+   "detail": null
+  },
+  "silent monitor emits quiet ticks": {
+   "ok": true,
+   "detail": "6 idle ticks"
+  },
+  "idle ticks are visible as dots": {
+   "ok": true,
+   "detail": null
+  },
+  "silent monitor anomaly is injected": {
+   "ok": true,
+   "detail": null
+  },
+  "silent monitor reacts with an inline pivot": {
+   "ok": true,
+   "detail": null
+  },
+  "probe meter reacts to the anomaly": {
+   "ok": true,
+   "detail": null
+  }
+ },
+ "screenshots": [
+  "reports/phase7-ui-qa/01-live-autostart.png",
+  "reports/phase7-ui-qa/02-stream-tokens.png",
+  "reports/phase7-ui-qa/03-injected-pivot.png",
+  "reports/phase7-ui-qa/04-probe-meter.png",
+  "reports/phase7-ui-qa/05-logs-preset.png",
+  "reports/phase7-ui-qa/06-silent-monitor.png",
+  "reports/phase7-ui-qa/07-silent-pivot.png"
+ ],
+ "console_errors": [],
+ "phases": [
+  "warm",
+  "core",
+  "silent"
+ ],
+ "health": {
+  "ok": true,
+  "mode": "live",
+  "ckpt": "/home/dev/continuous-slm/checkpoints/phase6",
+  "model_id": "Qwen/Qwen3.5-2B-Base",
+  "probe_source": "live-probe-logreg (checkpoint)",
+  "episodes": 4,
+  "replay": "/home/dev/continuous-slm/reports/replay-phase4-openended.json",
+  "metrics": "/home/dev/continuous-slm/reports/metrics-phase4-openended.json",
+  "ts": 1797001886.5345848
+ },
+ "ok": true,
+ "finished": "2026-12-11T16:12:45"
+}
