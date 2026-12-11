@@ -37,6 +37,11 @@ synthetic generator whose composite labels are correct by construction.
   log-monitor/barge-in scenarios in `demo/live.py`, QA in
   `scripts/qa_phase6_playwright.py`; results in
   `reports/phase6-live-brain.md` + `metrics-phase6-live-brain.json`.
+  **Phase 7 (UI):** the demo page is rebuilt as an ultra-minimal single stream
+  view (health pill, three one-click presets, inline interruption/pivot
+  markers, one interruption input, thin probe meter); QA in
+  `scripts/qa_phase7_playwright.py` with screenshots in
+  `reports/phase7-ui-qa/`. Backend and all four scenarios are unchanged.
 - Phase 4 backbone: `Qwen/Qwen3.5-2B` instruct (public, ungated,
   Apache-2.0; verified live on HF), rank-16 LoRA always-on per the Phase 4
   spec (Q/K/V/O + MLP) plus the Dual-Channel Stream Adapter (learned
@@ -138,6 +143,8 @@ python -m continuous_slm.benchmark6 --device cuda \
 python -m continuous_slm.demo --live --ckpt checkpoints/phase6 \
     --model-id Qwen/Qwen3.5-2B-Base --device cpu --dtype float32 --port 8770
 python scripts/qa_phase6_playwright.py   # against the running service
+python scripts/qa_phase7_playwright.py --phase core   # UI: presets, pivot, probe
+python scripts/qa_phase7_playwright.py --phase silent # UI: silent-monitor preset
 ```
 
 ## Layout
@@ -168,5 +175,6 @@ python scripts/qa_phase6_playwright.py   # against the running service
 - `scripts/continuous-slm-demo.service` + `scripts/install-demo-service.sh` — systemd user unit.
 - `scripts/qa_demo_playwright.py` — headless tick-ordering QA (+ screenshots in `reports/phase5-demo-qa/`).
 - `scripts/qa_phase6_playwright.py` — Phase 6 live-service QA (barge-in, log-monitor, typed fact; screenshots in `reports/phase6-demo-qa/`).
+- `scripts/qa_phase7_playwright.py` — Phase 7 ultra-minimal live-UI QA (status pill, three presets, inline pivot markers, probe meter, console errors; screenshots in `reports/phase7-ui-qa/`).
 - `scripts/build_demo_metrics.py` — writes `reports/metrics-phase5-demo.json`.
-- `reports/` — Phase 1 report + metrics; Phase 2-3 report + metrics + replay JSON; Phase 4 report + metrics + replay JSON; Phase 5 demo report + metrics + QA screenshots; Phase 6 live-brain report + metrics + QA screenshots. Trained weights live in `checkpoints/phase6/` (gitignored, never committed).
+- `reports/` — Phase 1 report + metrics; Phase 2-3 report + metrics + replay JSON; Phase 4 report + metrics + replay JSON; Phase 5 demo report + metrics + QA screenshots; Phase 6 live-brain report + metrics + QA screenshots; Phase 7 UI QA artefacts. Trained weights live in `checkpoints/phase6/` (gitignored, never committed).
