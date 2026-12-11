@@ -6,25 +6,17 @@
   "direct_open": true,
   "health_url": null,
   "systemd_units": [],
+  "service_remote": {
+    "kind": "remote",
+    "host": "macbook",
+    "status": "continuous-slm-status",
+    "start": "continuous-slm-start",
+    "stop": "continuous-slm-stop"
+  },
   "process_patterns": ["continuous-slm", "continuous_slm"],
   "colab_session_prefixes": ["continuous-slm", "continuous_slm"],
   "metrics_endpoint": null,
   "status_file": null,
-  "safe_actions": [],
-  "actions": [
-    {
-      "id": "start",
-      "label": "Start",
-      "kind": "command",
-      "command": "continuous-slm-start",
-      "confirm": false
-    },
-    {
-      "id": "stop",
-      "label": "Stop",
-      "kind": "command",
-      "command": "continuous-slm-stop",
-      "confirm": false
-    }
-  ]
+  "safe_actions": ["start", "stop"],
+  "actions": []
 }

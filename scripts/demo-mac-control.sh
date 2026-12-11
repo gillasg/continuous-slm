@@ -96,12 +96,32 @@ cmd_stop() {
 }
 
 cmd_status() {
+    # Lattice remote-service status contract: exactly one JSON line with a
+    # strict boolean `running`. running=true iff the demo process is alive
+    # (pidfile pid or the pid listening on the port); `healthy` separately
+    # reports the /health probe. Exit 0 in both states — the panel parses
+    # the JSON field, never "the command ran" as "the service is running".
+    pid=""
+    if [ -f "$PIDFILE" ]; then
+        cand="$(cat "$PIDFILE" 2>/dev/null || true)"
+        case "$cand" in
+            ''|*[!0-9]*) ;;
+            *) if kill -0 "$cand" 2>/dev/null; then pid="$cand"; fi ;;
+        esac
+    fi
+    if [ -z "$pid" ]; then
+        pid="$(port_pid)"
+    fi
+    healthy=false
     if health_ok; then
-        curl -fsS -m 3 "$HEALTH"
-        echo
+        healthy=true
+    fi
+    if [ -n "$pid" ]; then
+        printf '{"running": true, "pid": %s, "port": %s, "healthy": %s}\n' \
+            "$pid" "$PORT" "$healthy"
     else
-        echo "unreachable: $HEALTH"
-        return 1
+        printf '{"running": false, "pid": null, "port": %s, "healthy": false}\n' \
+            "$PORT"
     fi
 }
 
