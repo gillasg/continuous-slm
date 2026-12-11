@@ -169,8 +169,9 @@ def phase_core(qa: QA, page) -> None:
     qa.check("interruption text is shown in the stream",
              "38 degrees" in intr_text, intr_text[:120])
     # let a couple of post-pivot tokens land so the shot shows the reaction
-    qa.wait(page, "window.__demo.frames.filter(f => f.role === 'gen_b' "
-                  "&& f.out).length >= 2", 120000)
+    qa.wait(page, "(window.__demo.done === true) || window.__demo.frames"
+                  ".filter(f => f.channel === 'gen' && f.role === 'gen_b' "
+                  "&& f.out).length >= 2", 180000)
     qa.shot(page, "03-injected-pivot.png")
 
     # ---- probe meter moves ----------------------------------------------
@@ -241,6 +242,9 @@ def phase_silent(qa: QA, page) -> None:
         page, "!!document.querySelector('#streamBody .pivot') && "
               "window.__demo.markers.firstPost !== null")
     qa.check("silent monitor reacts with an inline pivot", reacted)
+    qa.wait(page, "(window.__demo.done === true) || window.__demo.frames"
+                  ".filter(f => f.role === 'alert' && f.channel === 'gen' "
+                  "&& f.out).length >= 1", 180000)
     qa.check("probe meter reacts to the anomaly",
              page.evaluate("window.__demo.probeSeries.some(v => v >= 0.5)"))
     qa.shot(page, "07-silent-pivot.png")

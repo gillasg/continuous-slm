@@ -189,7 +189,7 @@
     playing:false, running:false, done:false,
     frames:[], markers:{eventStart:null, eventEnd:null, probeCross:null, firstPost:null},
     probeSeries:[], openEvent:null, knownText:null, caret:null, promptEl:null,
-    idleDots:0, silentTicks:0, silentSent:false, restartTimer:null, bootEl:null,
+    idleDots:0, silentTicks:0, silentSent:false, bootEl:null,
   };
   window.__demo = state;
 
@@ -275,17 +275,12 @@
     return ep;
   }
 
-  function clearRestart() {
-    if (state.restartTimer) { clearTimeout(state.restartTimer); state.restartTimer = null; }
-  }
-
   function startPreset(name) {
     const cfg = PRESETS[name];
     if (!cfg) return;
     if (!state.catalog.length) { state.pendingStart = name; return; }
     const ep = resolveEpisode(cfg);
     if (!ep) return;
-    clearRestart();
     state.preset = name;
     state.entry = ep;
     state.expectScenario = cfg.scenario;
@@ -487,7 +482,10 @@
           beginEvent(f.in_role, known);
         }
         if (!state.openEvent.known) appendEventText(evTok(f.in));
-        if (f.out != null) finishEvent(f);
+        if (f.out != null) {
+          finishEvent(f);
+          appendGen(f.out);
+        }
       }
     } else if (f.out != null) {
       appendGen(f.out);
@@ -565,14 +563,7 @@
     state.done = true;
     $("stageHint").textContent = "complete";
     $("stageHint").className = "hint";
-    insertNote("· stream complete");
-    if (state.mode === "live" && state.preset) {
-      clearRestart();
-      state.restartTimer = setTimeout(() => {
-        state.restartTimer = null;
-        if (state.done) startPreset(state.preset);
-      }, 3500);
-    }
+    insertNote("· stream complete · pick a preset to run again");
   }
 
   // ---------- boot ----------
