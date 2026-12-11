@@ -1,0 +1,9 @@
+#!/bin/sh
+# Lattice action entry point (Oracle side). Registered in Lattice's
+# ACTION_SCRIPTS as continuous-slm-start / continuous-slm-stop with the
+# fixed argv [this script, start|stop]; it only forwards over ssh to the
+# MacBook-side control script, which owns the MPS process. No shell string
+# ever comes from a manifest.
+set -eu
+exec ssh -o BatchMode=yes -o ConnectTimeout=10 macbook \
+  /Users/angad/projects/continuous-slm/scripts/demo-mac-control.sh "$@"

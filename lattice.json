@@ -1,12 +1,30 @@
 {
   "id": "continuous-slm",
   "name": "Continuous-SLM",
-  "url": null,
-  "web_port": null,
+  "url": "http://127.0.0.1:8770/",
+  "web_port": 8770,
+  "direct_open": true,
+  "health_url": null,
   "systemd_units": [],
   "process_patterns": ["continuous-slm", "continuous_slm"],
   "colab_session_prefixes": ["continuous-slm", "continuous_slm"],
   "metrics_endpoint": null,
   "status_file": null,
-  "safe_actions": ["start", "restart", "stop"]
+  "safe_actions": [],
+  "actions": [
+    {
+      "id": "start",
+      "label": "Start",
+      "kind": "command",
+      "command": "continuous-slm-start",
+      "confirm": false
+    },
+    {
+      "id": "stop",
+      "label": "Stop",
+      "kind": "command",
+      "command": "continuous-slm-stop",
+      "confirm": false
+    }
+  ]
 }

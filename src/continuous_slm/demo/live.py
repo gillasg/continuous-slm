@@ -106,6 +106,7 @@ class LiveRuntime:
         self.ckpt = ckpt
         self.tiny = bool(tiny)
         self.device = device
+        self.dtype = dtype
         self.window = window
         self.probe_source = "live-probe-logreg"
         self.lock = threading.RLock()

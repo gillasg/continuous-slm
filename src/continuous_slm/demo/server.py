@@ -36,8 +36,9 @@ STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 CAVEAT = (
     "Research demo, not a product. Phase 6 live weights: Qwen3.5-2B-Base + "
-    "rank-16 LoRA + dual-channel stream adapter, served on CPU (ticks arrive "
-    "as computed, slower than real time). Silence, recipe and probe numbers "
+    "rank-16 LoRA + dual-channel stream adapter, served live (ticks arrive "
+    "as computed, slower than real time; device/dtype are reported by "
+    "/health). Silence, recipe and probe numbers "
     "are measured in reports/phase6-live-brain.md; the lexical rubric cannot "
     "judge topical correctness."
 )
@@ -186,6 +187,8 @@ def create_app(runtime, caveat: str = CAVEAT, replay_path: str | None = None,
             "mode": runtime.mode,
             "ckpt": getattr(runtime, "ckpt", None),
             "model_id": getattr(runtime, "model_id", None),
+            "device": getattr(runtime, "device", None),
+            "dtype": getattr(runtime, "dtype", None),
             "probe_source": runtime.probe_source,
             "episodes": len(runtime.catalog()),
             "replay": replay_path,

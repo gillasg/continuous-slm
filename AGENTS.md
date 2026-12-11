@@ -139,9 +139,12 @@ python -m continuous_slm.benchmark6 --device cuda \
     --out reports/metrics-phase6-live-brain.json \
     --save-dir checkpoints/phase6   # LoRA + channels + probe + sha256sums.json
 
-# Phase 6 live demo (CPU host, from the saved checkpoint)
+# Phase 6 live demo (MacBook MPS, from the saved checkpoint; loopback only)
+# Started/stopped on the Mac by scripts/demo-mac-control.sh (via Lattice
+# Start/Stop); the old Contabo systemd unit is disabled, not deleted.
 python -m continuous_slm.demo --live --ckpt checkpoints/phase6 \
-    --model-id Qwen/Qwen3.5-2B-Base --device cpu --dtype float32 --port 8770
+    --model-id Qwen/Qwen3.5-2B-Base --device mps --dtype bfloat16 \
+    --host 127.0.0.1 --port 8770
 python scripts/qa_phase6_playwright.py   # against the running service
 python scripts/qa_phase7_playwright.py --phase core   # UI: presets, pivot, probe
 python scripts/qa_phase7_playwright.py --phase silent # UI: silent-monitor preset
