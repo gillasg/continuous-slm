@@ -104,8 +104,8 @@
    "mode": "replay",
    "probe_source": "recorded-crossing/interpolated-curve",
    "episodes": 26,
-   "replay": "/home/dev/continuous-slm/reports/replay-phase4-openended.json",
-   "metrics": "/home/dev/continuous-slm/reports/metrics-phase4-openended.json",
+   "replay": "reports/replay-phase4-openended.json",
+   "metrics": "reports/metrics-phase4-openended.json",
    "ts": 1796940854.0500846
   },
   "live_tiny": {
@@ -113,8 +113,8 @@
    "mode": "live",
    "probe_source": "stub (tiny QA trunk; no trained probe)",
    "episodes": 4,
-   "replay": "/home/dev/continuous-slm/reports/replay-phase4-openended.json",
-   "metrics": "/home/dev/continuous-slm/reports/metrics-phase4-openended.json",
+   "replay": "reports/replay-phase4-openended.json",
+   "metrics": "reports/metrics-phase4-openended.json",
    "ts": 1796940854.0599642
   }
  },

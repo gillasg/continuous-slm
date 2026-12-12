@@ -248,14 +248,14 @@ no prefix caching was measured. Wall time for the full benchmark
 
 ## GPU accounting & teardown
 
-- Accounts checked first, per brief: `default` (this device) —
+- Accounts checked first, per brief: `YOUR_COLAB_ACCOUNT` (this device) —
   1 active unnamed L4 assignment, no local session record on this device,
-  billing 2.73 CU/hr idle; `default` (via the MacBook CLI over SSH) —
+  billing 2.73 CU/hr idle; `YOUR_COLAB_ACCOUNT` (via the MacBook CLI over SSH) —
   1 active assignment under another worker's named session
   (`flybrain-track5`, later rotated to `loopscope-p1` by its owner).
-  The `default` sessions were never exec'd into, stopped, or otherwise
+  The `YOUR_COLAB_ACCOUNT` sessions were never exec'd into, stopped, or otherwise
   touched.
-- The unnamed `default` assignment blocked the single concurrent
+- The unnamed `YOUR_COLAB_ACCOUNT` assignment blocked the single concurrent
   session slot (a named `continuous-slm` creation was refused:
   "too many active sessions"). It carried no owner name and no local
   state on the account's home device, so it was stopped **by endpoint

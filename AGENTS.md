@@ -141,7 +141,7 @@ python -m continuous_slm.benchmark6 --device cuda \
 
 # Phase 6 live demo (MacBook MPS, from the saved checkpoint; loopback only)
 # Started/stopped on the Mac by scripts/demo-mac-control.sh (via Lattice
-# Start/Stop); the old Contabo systemd unit is disabled, not deleted.
+# Start/Stop); the old Linux systemd unit is disabled, not deleted.
 python -m continuous_slm.demo --live --ckpt checkpoints/phase6 \
     --model-id Qwen/Qwen3.5-2B-Base --device mps --dtype bfloat16 \
     --host 127.0.0.1 --port 8770

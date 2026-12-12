@@ -352,10 +352,10 @@ full per-tick record is in the replay export.)
 
 ## GPU accounting & teardown
 
-- Account `default` checked first: at session creation the balance was
+- Account `YOUR_COLAB_ACCOUNT` checked first: at session creation the balance was
   **168.73 CU** (Phase 2 ended at 172.19; an unrelated foreign L4 held the
   account in between and was cleared by the lead — never stopped by us).
-  One named session `continuous-slm-p4` on `default` only.
+  One named session `continuous-slm-p4` on `YOUR_COLAB_ACCOUNT` only.
 - Spend inside the session: smoke run + attempt 1 (discarded, seed-keying
   bug) + attempt 2 (reported) = **5.69 CU** (168.73 → 163.04), far under
   the ≤20 CU cap. Attempt 2 alone: 165.55 → 163.04 = 2.51 CU.
@@ -370,7 +370,7 @@ python -m pytest   # light CPU tests (73), no downloads
 
 # Real run on a Colab L4 (scripts/colab_bootstrap4.py; env-counted smoke/full)
 #   tar the repo -> upload to /content/continuous-slm.tgz ->
-#   colab-acct default ssh -s continuous-slm-p4 -- bash /content/run_p4.sh full
+#   colab-acct YOUR_COLAB_ACCOUNT ssh -s continuous-slm-p4 -- bash /content/run_p4.sh full
 python -m continuous_slm.benchmark4 --device cuda \
     --model-id Qwen/Qwen3.5-2B --epochs 4 --train-per-cat 160 \
     --out reports/metrics-phase4-openended.json \

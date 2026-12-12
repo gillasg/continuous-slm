@@ -42,7 +42,7 @@ def main() -> int:
         "part": "A - live interactive full-duplex browser demo",
         "generated": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "host": {
-            "provider": "Contabo VPS (Oracle kept as control plane; no GPU used)",
+            "provider": "Linux VPS (the control host kept separate; no GPU used)",
             "cpu_count": 6, "ram_gb": 11,
             "note": "server, WebSocket plumbing, UI and QA all built and run on CPU",
         },

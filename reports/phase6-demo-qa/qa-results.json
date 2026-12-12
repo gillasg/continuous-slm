@@ -81,12 +81,12 @@
  "health": {
   "ok": true,
   "mode": "live",
-  "ckpt": "/home/dev/continuous-slm/checkpoints/phase6",
+  "ckpt": "checkpoints/phase6",
   "model_id": "Qwen/Qwen3.5-2B-Base",
   "probe_source": "live-probe-logreg (checkpoint)",
   "episodes": 4,
-  "replay": "/home/dev/continuous-slm/reports/replay-phase4-openended.json",
-  "metrics": "/home/dev/continuous-slm/reports/metrics-phase4-openended.json",
+  "replay": "reports/replay-phase4-openended.json",
+  "metrics": "reports/metrics-phase4-openended.json",
   "ts": 1796998438.8923843
  },
  "catalog": [

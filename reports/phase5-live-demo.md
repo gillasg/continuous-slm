@@ -8,7 +8,7 @@ Phase 4 where they are quoted.*
 Machine-readable results: [`metrics-phase5-demo.json`](./metrics-phase5-demo.json).
 QA artefacts: [`phase5-demo-qa/`](./phase5-demo-qa/) (6 QA screenshots + 1 service capture, `qa-results.json`).
 
-**Running now:** `http://127.0.0.1:8770/` (Contabo VPS, Tailscale),
+**Running now:** `http://127.0.0.1:8770/` (Linux VPS, Tailscale),
 systemd user unit `continuous-slm-demo.service`, `enabled`, bound `0.0.0.0:8770`.
 
 ---
@@ -43,7 +43,7 @@ systemd user unit `continuous-slm-demo.service`, `enabled`, bound `0.0.0.0:8770`
   (`10,13,14,10,16,14`) episodes; monitor episodes differ by a few ticks
   (`81,74,77` vs recorded `79,69,77,81`) because the replay export contains 3
   of the 4 probe-bundle anomaly episodes.
-- Zero GPU: Contabo CPU only, no L4 taken (default and default were busy
+- Zero GPU: Linux CPU only, no L4 taken (YOUR_COLAB_ACCOUNT and YOUR_COLAB_ACCOUNT were busy
   with other projects), **CU delta 0.00**.
 
 ## What a human can actually do with it
@@ -211,7 +211,7 @@ python scripts/qa_demo_playwright.py             # 22 assertions + screenshots
 python scripts/build_demo_metrics.py             # reports/metrics-phase5-demo.json
 ```
 
-Environment used on the Contabo host: Python 3.12 venv with
+Environment used on the Linux host: Python 3.12 venv with
 `fastapi 0.167`, `uvicorn 0.56`, `websockets 17.4`, `torch 2.15.0+cpu`,
 `transformers 5.27`, `playwright` + Chromium headless shell.
 

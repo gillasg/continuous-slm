@@ -298,10 +298,10 @@ episodes that overlap the SAE subset), plus 4 Phase 1 test episodes
 
 ## GPU accounting & teardown
 
-- Accounts checked first (Oracle host `colab-acct`, MacBook CLI
-  cross-check): `default` 0 active assignments, balance **182.20 CU**;
-  `default` 0 active, 386.50 CU. One named L4 session `continuous-slm-p23`
-  on `default` only; the `default` account was never used for compute.
+- Accounts checked first (the control host `colab-acct`, MacBook CLI
+  cross-check): `YOUR_COLAB_ACCOUNT` 0 active assignments, balance **182.20 CU**;
+  `YOUR_COLAB_ACCOUNT` 0 active, 386.50 CU. One named L4 session `continuous-slm-p23`
+  on `YOUR_COLAB_ACCOUNT` only; the `YOUR_COLAB_ACCOUNT` account was never used for compute.
 - A short probe session (same name, stopped after) verified
   `AutoModelForCausalLM` loading, stepping, and tokenisation before the
   benchmark code was finalised.
@@ -319,11 +319,11 @@ episodes that overlap the SAE subset), plus 4 Phase 1 test episodes
   runs 1→3 (macro-F1 0.3293; pivot polling 62/110, 82/82), which is the
   run-to-run consistency check. Reported metrics are run 3 only.
 - Final run VM wall time 1,166 s (training 323 s). Teardown: session
-  stopped; `Active assignments: 0` verified **twice** on `default`
+  stopped; `Active assignments: 0` verified **twice** on `YOUR_COLAB_ACCOUNT`
   (plus "No active sessions found on server"), balance **172.19 CU** —
   **Δ 10.01 CU** for the whole session (probe + dead-tunnel idle +
   micro-benchmark + 3 runs) at 2.73 CU/hr. MacBook cross-check at
-  teardown: `default` showed 1 active assignment (386.50 → 376.75 CU)
+  teardown: `YOUR_COLAB_ACCOUNT` showed 1 active assignment (386.50 → 376.75 CU)
   belonging to another worker's session started after our initial check;
   it was never exec'd into, stopped, or touched.
 
@@ -335,7 +335,7 @@ python -m pytest   # 51 light CPU tests, no downloads
 # Real run on a Colab L4 (scripts/colab_bootstrap2.py is the exec entrypoint;
 # it also runs over SSH into a named session)
 #   tar the repo → upload to /content/continuous-slm.tgz →
-#   colab-acct default exec -s continuous-slm-p23 -f scripts/colab_bootstrap2.py
+#   colab-acct YOUR_COLAB_ACCOUNT exec -s continuous-slm-p23 -f scripts/colab_bootstrap2.py
 ```
 
 ## Phase 2-3 verdict

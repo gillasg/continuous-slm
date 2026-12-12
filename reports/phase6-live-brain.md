@@ -6,7 +6,7 @@ QA artefacts: [`phase6-demo-qa/`](./phase6-demo-qa/) (5 screenshots, `qa-results
 Prior phases: [`phase4-openended-fullduplex.md`](./phase4-openended-fullduplex.md),
 [`phase5-live-demo.md`](./phase5-live-demo.md).*
 
-**Running now:** `http://127.0.0.1:8770/` (Contabo VPS, Tailscale), systemd user unit
+**Running now:** `http://127.0.0.1:8770/` (Linux VPS, Tailscale), systemd user unit
 `continuous-slm-demo.service`, bound `0.0.0.0:8770`, mode `live` (verified via `/health`:
 `mode=live`, `probe_source=live-probe-logreg (checkpoint)`).
 
@@ -37,8 +37,8 @@ Prior phases: [`phase4-openended-fullduplex.md`](./phase4-openended-fullduplex.m
 ## Saved weights
 
 Local path (gitignored, never committed): `checkpoints/phase6/` in the repo clone
-(`/home/dev/continuous-slm/checkpoints/phase6` on the serving host).
-Verified on both Oracle (training download) and Contabo (serving copy): manifest matches.
+(`checkpoints/phase6` on the serving host).
+Verified on both the control host (training download) and Linux (serving copy): manifest matches.
 
 | file | bytes | sha256 |
 |---|---|---|
@@ -113,7 +113,7 @@ values were 0.892 / lead 31.5 for comparison.
 ## Live demo
 
 Serving: `python -m continuous_slm.demo --live --ckpt checkpoints/phase6 --device cpu
---dtype float32` on Contabo (systemd user unit, updated ExecStart). CPU tick cost after
+--dtype float32` on Linux (systemd user unit, updated ExecStart). CPU tick cost after
 warmup is roughly 1–9 s per generation tick on this host (first chunk forward in a fresh
 process includes about 2–5 min of kernel warmup); event segments are prefilled in one
 chunked forward and framed out one tick at a time, generation remains sequential.
@@ -155,12 +155,12 @@ Screenshots: [`01-live-loaded.png`](./phase6-demo-qa/01-live-loaded.png),
 [`04-log-monitor-alert.png`](./phase6-demo-qa/04-log-monitor-alert.png),
 [`05-typed-fact-pivot.png`](./phase6-demo-qa/05-typed-fact-pivot.png).
 
-Unit tests: 86 collected, 86 passed on the Contabo host (`pytest -q`, CPU, includes
+Unit tests: 86 collected, 86 passed on the Linux host (`pytest -q`, CPU, includes
 Phase 6 augmentation disjointness and tiny-trunk live ordering tests).
 
 ## GPU accounting
 
-Account `default`, one session `continuous-slm-p6` (L4), created only after the account
+Account `YOUR_COLAB_ACCOUNT`, one session `continuous-slm-p6` (L4), created only after the account
 was free (a foreign L4 session held it at task start; it was not stopped by us).
 Balance at our session creation: 143.67 CU. At teardown: 141.94 CU. Spend: **1.73 CU**,
 against the 8.0 CU cap. The spend includes one OOM-aborted training attempt (fixed with
