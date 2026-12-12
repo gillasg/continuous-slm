@@ -8,4 +8,4 @@
 # that Lattice parses strictly for the remote-service toggle.
 set -eu
 exec ssh -o BatchMode=yes -o ConnectTimeout=5 macbook \
-  ~/projects/continuous-slm/scripts/demo-mac-control.sh "$@"
+  /Users/angad/projects/continuous-slm/scripts/demo-mac-control.sh "$@"
